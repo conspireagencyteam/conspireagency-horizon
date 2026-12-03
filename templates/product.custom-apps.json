@@ -292,20 +292,9 @@
         "plan_1": {
           "type": "plan",
           "settings": {
-            "name": "Starter Sprint",
+            "name": "Sprint",
             "price": "$7.5k",
-            "values": "1 week\nA single integration or storefront tool\nHighly focused, tight orchestration\nyes\nyes\nBilled at a day rate, not another full week",
-            "highlight": false,
-            "button_label": "Get Started",
-            "button_link": "#book-a-call"
-          }
-        },
-        "plan_2": {
-          "type": "plan",
-          "settings": {
-            "name": "Full Sprint",
-            "price": "$14k",
-            "values": "2 weeks\nA complete app with an admin\nBetter weekly rate than a single week\nyes\nyes\nBilled at a day rate, not another full week",
+            "values": "1 week of the senior team\nA defined job: an integration, a storefront tool or a complete app with its own admin\nScoped and quoted in weeks before we start; each week is invoiced before it begins\nyes\nyes\nQuoted before they are built\n30 days of fixes, then App care covers hosting, updates and fixes",
             "highlight": true,
             "button_label": "Get Started",
             "button_link": "#book-a-call"
@@ -313,13 +302,12 @@
         }
       },
       "block_order": [
-        "plan_1",
-        "plan_2"
+        "plan_1"
       ],
       "settings": {
         "eyebrow": "Pricing",
-        "heading": "Custom apps are scoped and billed in sprints. Most integrations ship in one; a full application with its own admin usually takes two or three.",
-        "rows": "Dedicated team focus\nBest suited for\nEngagement style\nRegular progress updates\nDedicated project manager\nIf it runs over",
+        "heading": "Custom apps are scoped and quoted in Sprints, one week of the senior team each. Most integrations ship in one; a full application with its own admin usually takes two or three.",
+        "rows": "Each Sprint\nBest suited for\nHow it is quoted\nRegular progress updates\nDedicated project manager\nChanges along the way\nAfter launch",
         "background_color": "#ffffff",
         "text_color": "",
         "padding-block-start": 80,
