@@ -81,12 +81,29 @@
         if (!entries.some(function (e) { return e.isIntersecting; })) return;
         self._io.disconnect();
         self.init();
-      }, { rootMargin: '800px 0px' });
+      }, { rootMargin: '1600px 0px' });
       this._io.observe(this);
+      // The times also load once the page has finished loading and the browser is idle, so they
+      // are ready before anyone scrolls down (one small JSON request, after everything else; a
+      // cold one can take a few seconds). Skipped when the visitor asked to save data: then the
+      // scroll trigger above is the only one.
+      var conn = navigator.connection;
+      if (conn && conn.saveData) return;
+      var start = function () {
+        self._idle = (window.requestIdleCallback || function (fn) { return setTimeout(fn, 1); })(function () {
+          if (self._io) self._io.disconnect();
+          self.init();
+        }, { timeout: 4000 });
+      };
+      var later = function () { self._wait = setTimeout(start, 1500); };
+      if (document.readyState === 'complete') later();
+      else window.addEventListener('load', later, { once: true });
     }
 
     disconnectedCallback() {
       if (this._io) this._io.disconnect();
+      if (this._wait) clearTimeout(this._wait);
+      if (this._idle && window.cancelIdleCallback) window.cancelIdleCallback(this._idle);
     }
 
     init() {
