@@ -67,8 +67,18 @@
 
     <div class="ca-contact__grid">
       <div class="ca-contact__form" id="send-a-message">
-        {%- if section.settings.bar_caption != blank -%}
-          <p class="ca-eyebrow ca-contact__bar">{{ section.settings.bar_caption }}</p>
+        {%- comment -%}
+          Danny, 2026-12-17: the caption says what the form is, and beside it a way to the calendar
+          further down the page (the booking section, #book-a-call), with a nudge under the form too.
+          Both hide when the page has no booking section.
+        {%- endcomment -%}
+        {%- if section.settings.bar_caption != blank or section.settings.book_link_label != blank -%}
+          <div class="ca-contact__bar">
+            <p class="ca-eyebrow ca-contact__bar-caption">{{ section.settings.bar_caption }}</p>
+            {%- if section.settings.book_link_label != blank -%}
+              <a class="ca-contact__book-link" href="#book-a-call" data-ca-book-instead>{{ section.settings.book_link_label }}<svg class="ca-contact__down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            {%- endif -%}
+          </div>
         {%- endif -%}
 
         {%- form 'contact', id: form_id, class: 'ca-form', data-ca-api: section.settings.api_base, data-ca-success: section.settings.success_text -%}
@@ -311,8 +321,19 @@
         {%- endif -%}
       </aside>
     </div>
+    {%- if section.settings.book_nudge_label != blank -%}
+      <a class="ca-contact__nudge" href="#book-a-call" data-ca-book-instead>{{ section.settings.book_nudge_label }}<svg class="ca-contact__down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    {%- endif -%}
   </div>
 </div>
+<script>
+  // No booking section on the page: the links to it go.
+  // (Checked once the page is parsed: the booking section comes after this one.)
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.getElementById('book-a-call')) return;
+    document.querySelectorAll('[data-ca-book-instead]').forEach(function (a) { a.remove(); });
+  });
+</script>
 
 {% stylesheet %}
   .ca-contact {
@@ -325,7 +346,8 @@
     column-gap: 24px;
     row-gap: 16px;
     align-items: start;
-    margin-block-end: 120px;
+    /* 64px since 2026-12-17 (was 120px): the form and the side column start higher. */
+    margin-block-end: 64px;
   }
 
   .ca-contact__heading {
@@ -355,9 +377,69 @@
   }
 
   .ca-contact__bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
     margin-block-end: 40px;
     padding-block-end: 17px;
     border-block-end: 1px solid var(--ca-hairline-strong);
+  }
+
+  .ca-contact__bar-caption {
+    margin: 0;
+  }
+
+  .ca-contact__book-link,
+  .ca-contact__nudge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgb(var(--color-foreground-rgb));
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  .ca-contact__book-link:hover,
+  .ca-contact__nudge:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .ca-contact__down {
+    flex: none;
+  }
+
+  /* Under the form: a centred "scroll down" nudge whose arrow drifts down and back. */
+  .ca-contact__nudge {
+    display: flex;
+    justify-content: center;
+    width: fit-content;
+    margin: 72px auto 0;
+    padding: 12px 20px;
+    border: 1px solid var(--ca-hairline-strong);
+    border-radius: 100px;
+    text-decoration: none;
+  }
+
+  .ca-contact__nudge:hover {
+    border-color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-contact__nudge .ca-contact__down {
+    animation: ca-contact-nudge 1.8s ease-in-out infinite;
+  }
+
+  @keyframes ca-contact-nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-contact__nudge .ca-contact__down {
+      animation: none;
+    }
   }
 
   .ca-contact__aside {
@@ -478,7 +560,9 @@
     { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Bold the words to emphasise. The rest is shown muted.", "default": "<strong>Let's talk.</strong> We diagnose before we prescribe." },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A senior leader reads every inquiry" },
     { "type": "header", "content": "Form" },
-    { "type": "text", "id": "bar_caption", "label": "Caption above the form", "default": "Conspire · New inquiry" },
+    { "type": "text", "id": "bar_caption", "label": "Caption above the form", "default": "Send us a message" },
+    { "type": "text", "id": "book_link_label", "label": "Link to the booking section", "default": "Book a call instead", "info": "Beside the caption; goes to the page's booking section. Empty: none." },
+    { "type": "text", "id": "book_nudge_label", "label": "Nudge under the form", "default": "Scroll down to book a call instead", "info": "Goes to the page's booking section. Empty: none." },
     { "type": "text", "id": "note", "label": "Note beside the button", "default": "What you share here shapes the first call. We don't use it for anything else." },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Send Message" },
     { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Where messages are sent (the lead board and the email to hello@). Leave empty to use Shopify's own form." },
