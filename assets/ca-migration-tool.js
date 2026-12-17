@@ -127,8 +127,13 @@ class CaMigrationTool extends HTMLElement {
     const input = this.form.querySelector('input[name="storeUrl"]');
     const button = this.form.querySelector('button[type="submit"]');
     this.fieldError('');
+    this.say('');
     if (!input.value.trim()) return this.fieldError('Enter your store address, like yourbrand.com.');
     this.busy(button, true);
+    // Whatever was on screen belongs to the last address.
+    clearTimeout(this.timer);
+    this.panel.replaceChildren();
+    this.panel.hidden = true;
     const res = await this.call('POST', '/api/public/estimate/requests', {
       path: 'migration',
       answers: { storeUrl: input.value },
@@ -315,7 +320,7 @@ class CaMigrationTool extends HTMLElement {
       this.plan({ focus: '.ca-mt__weeks' });
       this.say('Your plan is updated.');
     });
-    return h('details', { class: 'ca-mt__more', open: done ? null : true }, h('summary', { text: done ? 'Change your answers' : 'Make it exact' }), form);
+    return h('details', { class: 'ca-mt__more', }, h('summary', { text: done ? 'Change your answers' : `Make it exact: ${asked.length} quick questions` }), form);
   }
 
   // ── The plan ─────────────────────────────────────────────────────────────
