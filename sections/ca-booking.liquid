@@ -282,7 +282,7 @@
           data-section="{{ section.id }}"
         >
           <div class="ca-book__body">
-            <p class="ca-book__muted">Loading open times</p>
+            <p class="ca-book__muted">Finding open times…</p>
             <noscript><a class="ca-booking__fallback" href="{{ section.settings.calendly_url }}" target="_blank" rel="noopener">Open the scheduler</a></noscript>
           </div>
         </ca-book>
@@ -1533,6 +1533,60 @@
 
     .ca-booking__grid--card .ca-booking__centered-heading {
       font-size: var(--ca-fs-36);
+    }
+  }
+
+  /* ---- Loading skeleton (2026-12-16) ------------------------------------ */
+  .ca-book__sk {
+    display: block;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #ececec 0%, #f6f6f6 45%, #ececec 90%);
+    background-size: 200% 100%;
+    animation: ca-book-shimmer 1.3s ease-in-out infinite;
+  }
+
+  .ca-book__sk--day {
+    width: 80px;
+    height: 92px;
+  }
+
+  .ca-book__sk--time {
+    height: 52px;
+    border-radius: 100px;
+  }
+
+  .ca-book__sk--label {
+    width: 180px;
+    height: 16px;
+    margin-block: 8px -6px;
+    border-radius: 8px;
+  }
+
+  /* Desktop: two rows of time placeholders. */
+  .ca-book [aria-busy] .ca-book__times > li:nth-child(n + 15) {
+    display: none;
+  }
+
+  @keyframes ca-book-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-book__sk {
+      animation: none;
+      background: #ececec;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-book .ca-book__days--sk {
+      overflow: hidden;
+    }
+
+    /* Two rows of three on phones. */
+    .ca-book [aria-busy] .ca-book__times > li:nth-child(n + 7) {
+      display: none;
     }
   }
 {% endstylesheet %}

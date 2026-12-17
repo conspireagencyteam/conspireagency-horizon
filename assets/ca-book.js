@@ -95,7 +95,7 @@
       this.api = (this.dataset.api || 'https://projects.conspireagency.com').replace(/\/$/, '');
       this.tz = visitorZone();
       this.state = { step: 'day', day: null, slot: null, shownDays: 14, answers: {}, errors: {}, notice: '', busy: false, started: false };
-      this.innerHTML = '<div class="ca-book__body"><p class="ca-book__muted" role="status">Loading open times</p></div>';
+      this.innerHTML = this.skeleton();
       var self = this;
       var url = this.api + '/api/public/booking/times?event=' + encodeURIComponent(this.dataset.event || '');
       fetch(url)
@@ -106,6 +106,21 @@
           self.render();
         })
         .catch(function () { self.fallback(); });
+    }
+
+    // While the times load (all four weeks come in one request, so More dates and switching days
+    // never wait): placeholders in the real layout, a day row and two rows of times.
+    skeleton() {
+      var chips = '';
+      var pills = '';
+      for (var i = 0; i < 6; i++) chips += '<li><span class="ca-book__sk ca-book__sk--day"></span></li>';
+      for (var j = 0; j < 12; j++) pills += '<li><span class="ca-book__sk ca-book__sk--time"></span></li>';
+      return '<div class="ca-book__body" aria-busy="true">' +
+        '<div class="ca-book__head"><h3 class="ca-book__title">' + esc(this.dataset.title || 'Book a call') + '</h3>' +
+        '<p class="ca-book__muted" role="status">Finding open times\u2026</p></div>' +
+        '<ul class="ca-book__days ca-book__days--sk" aria-hidden="true">' + chips + '</ul>' +
+        '<span class="ca-book__sk ca-book__sk--label" aria-hidden="true"></span>' +
+        '<ul class="ca-book__times" aria-hidden="true">' + pills + '</ul></div>';
     }
 
     // The brain could not be reached: show the Calendly embed the section used to show.
