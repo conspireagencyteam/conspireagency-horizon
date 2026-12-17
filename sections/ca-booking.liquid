@@ -11,9 +11,10 @@
             sharpening and brightening until they reach the front rim and fade,
             cycling seamlessly. Depth is faked with per-phase scale, z-index,
             blur and opacity.
-    RIGHT : a Calendly inline embed (matches the live site).
-
-  Calendly is lazy-loaded by the <ca-calendly> element at the bottom of this file.
+    RIGHT : our booking module (<ca-book>, assets/ca-book.js, 2026-12-16): open days, then a
+            time, then the contact form's questions, booked by the brain through Calendly's
+            API. "Booking: Calendly embed" shows Calendly's inline widget instead, lazy-loaded
+            by the <ca-calendly> element at the bottom of this file (also the module's fallback).
 
   The copy over the montage can come from the article: the two "Article metafield
   key" settings name custom.* metafields (single or multi-line text) that replace the
@@ -199,7 +200,12 @@
         {%- endif -%}
       </div>
 
-      {%- comment -%} RIGHT — Calendly inline embed {%- endcomment -%}
+      {%- comment -%}
+        RIGHT: our own booking module (assets/ca-book.js; the brain books through Calendly's API),
+        or, with "Booking" set to Calendly embed, Calendly's own inline widget as before. The module
+        falls back to that widget by itself when the brain cannot be reached.
+      {%- endcomment -%}
+      {%- if section.settings.booking_mode == 'calendly' -%}
       <div class="ca-booking__calendar" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
         {%- if section.settings.calendly_url != blank -%}
           {%- comment -%}
@@ -219,6 +225,24 @@
           <p class="ca-booking__empty">Add a <strong>Calendly URL</strong> in this section's settings.</p>
         {%- endif -%}
       </div>
+      {%- else -%}
+      <div class="ca-booking__calendar ca-booking__calendar--module" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
+        <ca-book
+          class="ca-book"
+          data-api="{{ section.settings.api_base | default: 'https://projects.conspireagency.com' | escape }}"
+          data-event="{{ section.settings.calendly_url | escape }}"
+          data-fallback="{{ section.settings.calendly_url | escape }}"
+          data-fallback-height="{{ section.settings.calendly_height | default: 700 }}"
+          data-section="{{ section.id }}"
+        >
+          <div class="ca-book__body">
+            <p class="ca-book__muted">Loading open times</p>
+            <noscript><a class="ca-booking__fallback" href="{{ section.settings.calendly_url }}" target="_blank" rel="noopener">Open the scheduler</a></noscript>
+          </div>
+        </ca-book>
+        <script src="{{ 'ca-book.js' | asset_url }}" defer></script>
+      </div>
+      {%- endif -%}
 
       {%- comment -%} AFTER A BOOKING: what to expect on the call (see the header comment) {%- endcomment -%}
       {%- if booked_now -%}
@@ -461,6 +485,280 @@
     color: rgb(var(--color-foreground-rgb) / var(--opacity-muted-text, 0.6));
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  /* ---- RIGHT: our booking module (assets/ca-book.js) -------------------- */
+  .ca-booking__calendar--module {
+    align-items: stretch;
+    justify-content: stretch;
+    color: #0d110d;
+    --color-foreground-rgb: 13 17 13;
+  }
+
+  .ca-book {
+    display: block;
+    width: 100%;
+  }
+
+  .ca-book--fallback {
+    display: flex;
+    align-items: center;
+  }
+
+  .ca-book__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 36px 32px;
+  }
+
+  .ca-book__head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ca-book__title {
+    margin: 0;
+    font-size: var(--ca-fs-24);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  .ca-book__title:focus {
+    outline: none;
+  }
+
+  .ca-book__muted,
+  .ca-book__text {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  .ca-book__text {
+    color: rgb(var(--color-foreground-rgb) / 0.8);
+  }
+
+  .ca-book__text a,
+  .ca-book__muted a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ca-book__days,
+  .ca-book__times {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ca-book__days {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+
+  .ca-book__times {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .ca-book__day,
+  .ca-book__time {
+    width: 100%;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-radius: 16px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ca-book__day {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 12px 14px;
+    text-align: start;
+  }
+
+  .ca-book__time {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 100px;
+    font-size: 1rem;
+  }
+
+  .ca-book__day:hover,
+  .ca-book__time:hover,
+  .ca-book__day:focus-visible,
+  .ca-book__time:focus-visible {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+    outline: none;
+  }
+
+  .ca-book__day-name {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+
+  .ca-book__day-date {
+    font-size: var(--ca-fs-18);
+    white-space: nowrap;
+  }
+
+  .ca-book__day-count {
+    font-size: 0.8125rem;
+    opacity: 0.6;
+  }
+
+  .ca-book__link {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .ca-book__back::before {
+    content: "\2190\00a0";
+  }
+
+  .ca-book__picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 100px;
+    font-size: 1rem;
+  }
+
+  .ca-book__notice {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: #f2f2f2;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .ca-book__form {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .ca-book__choice {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .ca-book__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ca-book__pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .ca-book__pill input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .ca-book__pill span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-radius: 100px;
+    font-size: 1rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ca-book__pill:hover span {
+    border-color: #0d110d;
+  }
+
+  .ca-book__pill input:checked + span {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+  }
+
+  .ca-book__pill input:focus-visible + span {
+    outline: 2px solid #0d110d;
+    outline-offset: 2px;
+  }
+
+  .ca-book__textarea {
+    resize: vertical;
+    min-height: 3.5em;
+  }
+
+  .ca-book__error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #b42318;
+  }
+
+  .ca-book__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ca-book__next[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .ca-book__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @media screen and (max-width: 749px) {
+    /* The desktop minimum keeps the row level with the montage; stacked, it only leaves white space. */
+    .ca-booking__calendar--module {
+      min-height: 0;
+    }
+
+    .ca-book__body {
+      padding: 28px 20px;
+    }
   }
 
   /* ---- AFTER A BOOKING: what to expect on the call ---------------------- */
@@ -726,6 +1024,9 @@
     }
   }
 
+  // The booking module (assets/ca-book.js) shows it after its own booking.
+  window.caBookingShowBooked = caBookingShowBooked;
+
   // Calendly announces a booking from its iframe. Only the section that holds
   // that iframe answers, and only when the setting is on.
   window.addEventListener('message', (e) => {
@@ -779,7 +1080,25 @@
     },
     {
       "type": "header",
-      "content": "Calendly"
+      "content": "Booking"
+    },
+    {
+      "type": "select",
+      "id": "booking_mode",
+      "label": "Booking",
+      "options": [
+        { "value": "module", "label": "Our booking module" },
+        { "value": "calendly", "label": "Calendly embed" }
+      ],
+      "default": "module",
+      "info": "Our module shows open times, asks the contact form's questions and books through Calendly's API. Calendly embed shows Calendly's own widget, as before."
+    },
+    {
+      "type": "text",
+      "id": "api_base",
+      "label": "Brain address",
+      "default": "https://projects.conspireagency.com",
+      "info": "Where the booking module reads open times and books."
     },
     {
       "type": "text",

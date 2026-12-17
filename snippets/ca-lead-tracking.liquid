@@ -6,7 +6,8 @@
   agency GA4 stream) and the Meta pixel, then reports ONE lead per platform when:
     - a contact form succeeds (Shopify redirects back with ?contact_posted=true;
       skipped on article pages, so job applications do not count as leads), or
-    - a Calendly inline widget announces a booking (postMessage).
+    - a Calendly inline widget announces a booking (postMessage), or
+    - the booking module books a call (ca:booking-scheduled, assets/ca-book.js).
   Calendly's own Meta integration already sends invitee_meeting_scheduled, so
   that event is deliberately not re-fired here.
 
@@ -106,6 +107,13 @@
         reportLead("estimate");
       });
 
+      // The booking module (assets/ca-book.js) books through the brain, not Calendly's widget, so it
+      // announces its own booking; reported like a Calendly booking, once per booking.
+      document.addEventListener("ca:booking-scheduled", function () {
+        oaiq("measure", "appointment_scheduled", { type: "customer_action" });
+        window.gtag("event", "conversion", { send_to: "AW-852658178/0p8cCLWnrvQcEIKQypYD" });
+        reportLead("booking_module");
+      });
       // Calendly inline widgets announce bookings via postMessage
       window.addEventListener("message", function (e) {
         if (e.origin === "https://calendly.com" && e.data && e.data.event === "calendly.event_scheduled") {
