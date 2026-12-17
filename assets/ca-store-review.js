@@ -113,6 +113,9 @@ class CaStoreReview extends HTMLElement {
     clearTimeout(this.timer);
     const run = (this.run = {});
     this.busy(this.button, true);
+    // The last store's findings must not sit under a new store's address, even for a second.
+    this.panel.hidden = true;
+    this.panel.replaceChildren();
     const res = await this.call('POST', PATH, { storeUrl: this.input.value, website: this.form.elements.website.value });
     if (this.run !== run) return;
     if (!res.ok || !res.data.review) {
