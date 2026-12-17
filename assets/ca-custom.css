@@ -1182,3 +1182,119 @@ ca-app-scroller.is-scroll [ref="track"] > * {
 }
 
 
+
+/* Budget as a range with two handles (snippets/ca-budget-range, contact form, 2026-12-17).
+   Two native range inputs stacked on one track: only their handles take the pointer. */
+.ca-range__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ca-range__value {
+  font-size: var(--ca-fs-18);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ca-range__track {
+  position: relative;
+  height: 28px;
+  margin-block-start: 4px;
+}
+
+.ca-range__track::before,
+.ca-range__fill {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+}
+
+.ca-range__track::before {
+  inset-inline: 0;
+  background-color: var(--ca-hairline-strong);
+}
+
+.ca-range__fill {
+  inset-inline: 0;
+  background-color: rgb(var(--color-foreground-rgb));
+}
+
+.ca-form .ca-range__input,
+.ca-range .ca-range__input {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  min-height: 0;
+  background-color: transparent;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ca-range__input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.ca-range__input::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.ca-range__input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-block-start: 2px;
+  border: 2px solid rgb(var(--color-background-rgb, 13 17 13));
+  border-radius: 50%;
+  background-color: rgb(var(--color-foreground-rgb));
+  box-shadow: 0 0 0 1px rgb(var(--color-foreground-rgb));
+  cursor: grab;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ca-range__input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgb(var(--color-background-rgb, 13 17 13));
+  border-radius: 50%;
+  background-color: rgb(var(--color-foreground-rgb));
+  box-shadow: 0 0 0 1px rgb(var(--color-foreground-rgb));
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.ca-range__input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid rgb(var(--color-foreground-rgb));
+  outline-offset: 3px;
+}
+
+.ca-range__input:focus-visible::-moz-range-thumb {
+  outline: 2px solid rgb(var(--color-foreground-rgb));
+  outline-offset: 3px;
+}
+
+.ca-range__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: rgb(var(--color-foreground-rgb) / 0.6);
+}

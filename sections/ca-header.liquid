@@ -2,9 +2,9 @@
   ca-header.liquid — Conspire Agency minimal header (Conspire v2.0 design).
 
   Nav (left, from a Shopify navigation menu) + logo (right, theme logo setting).
-  The "Let's Talk" CTA is NOT in the nav: it is a floating pill pinned to the
+  The "Book a call" CTA is NOT in the nav: it is a floating pill pinned to the
   viewport's bottom-right (.ca-header__float). On pages whose hero (first main
-  section) has its own "Get Started"/"Let's Talk" button it slides in once the
+  section) has its own call-to-action button it slides in once the
   hero has mostly scrolled out of view; on pages whose hero has no CTA (services
   collection, case studies, blog posts) it shows as soon as the page lands.
   Visibility is set by assets/ca-header.js. Hidden on the page the CTA links to. A nav item whose title matches a `services_mega` or
@@ -250,7 +250,7 @@
 -%}
 {%- if section.settings.cta_label != blank and request.path != cta_path -%}
   {%- comment -%}
-    Floating "Let's Talk": a sibling of <ca-header> (not a child) so the header's
+    Floating "Book a call": a sibling of <ca-header> (not a child) so the header's
     sticky/transparent rules never touch it. Starts hidden (visibility:hidden,
     so it is out of the tab order and the a11y tree) and ca-header.js sets
     data-visible once the hero has scrolled past.
@@ -1178,7 +1178,7 @@
       "type": "text",
       "id": "cta_label",
       "label": "Button label",
-      "default": "Let's Talk"
+      "default": "Book a call"
     },
     {
       "type": "url",
@@ -1191,7 +1191,7 @@
       "id": "drawer_cta_label",
       "label": "Mobile menu button label",
       "info": "A button at the end of the mobile menu, linking to the button link above. Leave empty to remove it.",
-      "default": "Get Started"
+      "default": "Book a call"
     },
     {
       "type": "header",

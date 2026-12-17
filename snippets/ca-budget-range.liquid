@@ -1,0 +1,31 @@
+{%- comment -%}
+  ca-budget-range.liquid: a budget asked as a range with two handles (Danny, 2026-12-17: a slider
+  from the low end of the budget to the high end), for the ca-form layout.
+
+  The value sent is one line the brain already reads as a band (bandOf in the brain's
+  contact-form reply rules): "$25K to $60K", or "$40K to $100K+" when the top handle is at the end.
+  What shows is what is sent, so an untouched slider sends the whole range. The two handles never
+  meet (one step apart). Without JavaScript nothing is sent for it.
+
+  @param {string} id
+  @param {string} name - full field name, e.g. contact[Build budget]
+  @param {string} label
+  @param {number} min - in thousands
+  @param {number} max - in thousands; shown with a "+"
+  @param {number} step - in thousands
+  @param {string} [suffix] - after the value, e.g. " a month"
+  @param {string} [group] - data-ca-budget value (the contact form shows the one that matches "What are you looking for?")
+{%- endcomment -%}
+<div class="ca-field ca-field--full ca-range" data-ca-range{% if group != blank %} data-ca-budget="{{ group }}"{% endif %} data-min="{{ min }}" data-max="{{ max }}" data-step="{{ step }}" data-suffix="{{ suffix | escape }}">
+  <div class="ca-range__head">
+    <span class="ca-field__label" id="{{ id }}-label">{{ label }}</span>
+    <output class="ca-range__value" for="{{ id }}-lo {{ id }}-hi" aria-live="polite">${{ min }}K to ${{ max }}K+{{ suffix }}</output>
+  </div>
+  <div class="ca-range__track">
+    <span class="ca-range__fill" aria-hidden="true"></span>
+    <input class="ca-range__input" id="{{ id }}-lo" type="range" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ min }}" aria-label="{{ label }}, low end">
+    <input class="ca-range__input" id="{{ id }}-hi" type="range" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ max }}" aria-label="{{ label }}, high end">
+  </div>
+  <div class="ca-range__scale" aria-hidden="true"><span>${{ min }}K</span><span>${{ max }}K+</span></div>
+  <input type="hidden" name="{{ name }}" value="" data-ca-range-value>
+</div>

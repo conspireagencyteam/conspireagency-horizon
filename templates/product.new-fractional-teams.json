@@ -101,7 +101,7 @@
         "text_color": "",
         "padding-block-start": 80,
         "padding-block-end": 80,
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call"
       }
     },
@@ -378,7 +378,7 @@
       "settings": {
         "eyebrow": "",
         "heading": "The honest answers, before the call.",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "statement": "",
@@ -591,7 +591,7 @@
         "text_color": "",
         "padding-block-start": 80,
         "padding-block-end": 80,
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call"
       }
     },
@@ -696,7 +696,7 @@
         "eyebrow": "Grow with confidence",
         "heading": "One team. <strong>Everything your flagship store needs.</strong>",
         "intro": "You need senior talent to fill multiple roles. We do that with a single hire. Instead of creating more work, we bring solutions from day one. Hand us the parts you want off your plate.",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "background_color": "",
@@ -724,7 +724,7 @@
         "text_color": "",
         "padding-block-start": 120,
         "padding-block-end": 120,
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call"
       }
     },
@@ -772,7 +772,7 @@
         "heading": "Month One",
         "subheading": "A month of real work before you commit.",
         "body": "<p>The fastest way to know if we fit is to work together. In the first month we connect to your store and your tools, audit every area of the store, and ship the first fixes. You finish the month with real work shipped and a six-month roadmap. Then you have seven days to decide. If it isn't right, you owe that month and nothing more.</p>",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "background_color": "#0d110d",
@@ -793,7 +793,7 @@
         "terms": "12-month commitment rates. Six-month terms available. Month One, a paid trial, is $6,000.",
         "button_label": "See Full Pricing",
         "button_link": "shopify://pages/pricing",
-        "button2_label": "Book a Call",
+        "button2_label": "Book a call",
         "button2_link": "#book-a-call",
         "list_label": "What you can hand us",
         "list": "Strategy and roadmap\nDesign and development\nTesting and monitoring\nConversion\nRetention and subscriptions\nSearch and AI discovery\nCompliance and privacy\nData and tracking\nCustom software and integrations\nPaid media",
