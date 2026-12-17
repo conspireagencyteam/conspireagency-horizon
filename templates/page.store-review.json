@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "review": {
+      "type": "ca-store-review",
+      "settings": {
+        "heading": "What would we fix in your store?",
+        "text": "Enter a Shopify store. We review its homepage and a few products, then show what we'd look at first.",
+        "help": "It takes a few seconds. We only read what any visitor can see."
+      }
+    }
+  },
+  "order": ["review"]
+}
