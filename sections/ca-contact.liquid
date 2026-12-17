@@ -321,8 +321,23 @@
         {%- endif -%}
       </aside>
     </div>
+    {%- comment -%}
+      Under the form, a way to the calendar further down (2026-12-17). Three looks, picked in the
+      section settings: a hairline divider with the words in the middle, a two-tone statement line
+      like the headline, or a quiet scroll cue (a thin line with a light running down it).
+    {%- endcomment -%}
     {%- if section.settings.book_nudge_label != blank -%}
-      <a class="ca-contact__nudge" href="#book-a-call" data-ca-book-instead>{{ section.settings.book_nudge_label }}<svg class="ca-contact__down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      {%- assign nudge_style = section.settings.book_nudge_style | default: 'statement' -%}
+      <a class="ca-contact__nudge ca-contact__nudge--{{ nudge_style }}" href="#book-a-call" data-ca-book-instead data-ca-nudge>
+        <span class="ca-contact__nudge-rule" aria-hidden="true"></span>
+        <span class="ca-contact__nudge-text">
+          {%- if section.settings.book_nudge_lead != blank -%}<span class="ca-contact__nudge-lead">{{ section.settings.book_nudge_lead }} </span>{%- endif -%}
+          <span class="ca-contact__nudge-label">{{ section.settings.book_nudge_label }}</span>
+        </span>
+        <span class="ca-contact__nudge-icon" aria-hidden="true"><svg class="ca-contact__down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="ca-contact__nudge-rule" aria-hidden="true"></span>
+        <span class="ca-contact__nudge-cue" aria-hidden="true"></span>
+      </a>
     {%- endif -%}
   </div>
 </div>
@@ -391,8 +406,7 @@
     margin: 0;
   }
 
-  .ca-contact__book-link,
-  .ca-contact__nudge {
+  .ca-contact__book-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -402,8 +416,7 @@
     text-decoration-thickness: 1px;
   }
 
-  .ca-contact__book-link:hover,
-  .ca-contact__nudge:hover {
+  .ca-contact__book-link:hover {
     text-decoration-thickness: 2px;
   }
 
@@ -411,34 +424,143 @@
     flex: none;
   }
 
-  /* Under the form: a centred "scroll down" nudge whose arrow drifts down and back. */
+  /* Under the form: the way to the calendar. Shared: no underline, white text. */
   .ca-contact__nudge {
     display: flex;
-    justify-content: center;
-    width: fit-content;
-    margin: 72px auto 0;
-    padding: 12px 20px;
-    border: 1px solid var(--ca-hairline-strong);
-    border-radius: 100px;
+    align-items: center;
+    color: rgb(var(--color-foreground-rgb));
     text-decoration: none;
   }
 
-  .ca-contact__nudge:hover {
+  .ca-contact__nudge-rule,
+  .ca-contact__nudge-cue,
+  .ca-contact__nudge-lead {
+    display: none;
+  }
+
+  /* 1. Divider: a hairline either side of small uppercase words and the arrow. */
+  .ca-contact__nudge--divider {
+    gap: 20px;
+    margin-block-start: 96px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ca-contact__nudge--divider .ca-contact__nudge-rule {
+    display: block;
+    flex: 1 1 auto;
+    height: 1px;
+    background-color: var(--ca-hairline-strong);
+  }
+
+  .ca-contact__nudge--divider .ca-contact__nudge-icon {
+    display: inline-flex;
+    margin-inline-start: -10px;
+  }
+
+  .ca-contact__nudge--divider:hover .ca-contact__nudge-rule {
+    background-color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+
+  /* 2. Statement: a hairline above, then a large two-tone line like the headline (lead muted,
+     the action white) and a round arrow button at the end. */
+  .ca-contact__nudge--statement {
+    justify-content: space-between;
+    gap: 24px;
+    margin-block-start: 96px;
+    padding-block-start: 40px;
+    border-block-start: 1px solid var(--ca-hairline-strong);
+    font-family: var(--font-heading--family);
+    font-size: var(--ca-fs-32, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .ca-contact__nudge--statement .ca-contact__nudge-lead {
+    display: inline;
+    color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+
+  .ca-contact__nudge--statement .ca-contact__nudge-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--ca-hairline-strong);
+    border-radius: 50%;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ca-contact__nudge--statement:hover .ca-contact__nudge-icon {
+    background-color: rgb(var(--color-foreground-rgb));
     border-color: rgb(var(--color-foreground-rgb));
+    color: rgb(var(--color-background-rgb));
   }
 
-  .ca-contact__nudge .ca-contact__down {
-    animation: ca-contact-nudge 1.8s ease-in-out infinite;
+  .ca-contact__nudge--statement .ca-contact__down {
+    width: 20px;
+    height: 20px;
   }
 
-  @keyframes ca-contact-nudge {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
+  /* 3. Cue: small words centred over a thin vertical line with a light running down it. */
+  .ca-contact__nudge--cue {
+    flex-direction: column;
+    gap: 16px;
+    width: fit-content;
+    margin: 88px auto 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .ca-contact__nudge--cue .ca-contact__nudge-icon {
+    display: none;
+  }
+
+  .ca-contact__nudge--cue .ca-contact__nudge-cue {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 64px;
+    overflow: hidden;
+    background-color: var(--ca-hairline-strong);
+  }
+
+  .ca-contact__nudge--cue .ca-contact__nudge-cue::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -24px;
+    height: 24px;
+    background-color: rgb(var(--color-foreground-rgb));
+    animation: ca-contact-cue 2.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  }
+
+  @keyframes ca-contact-cue {
+    0% { transform: translateY(0); }
+    70%, 100% { transform: translateY(88px); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ca-contact__nudge .ca-contact__down {
+    .ca-contact__nudge--cue .ca-contact__nudge-cue::after {
       animation: none;
+      inset-block-start: 20px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-contact__nudge--statement {
+      font-size: 1.5rem;
+      margin-block-start: 64px;
+      padding-block-start: 32px;
+    }
+
+    .ca-contact__nudge--statement .ca-contact__nudge-icon {
+      width: 48px;
+      height: 48px;
     }
   }
 
@@ -562,7 +684,9 @@
     { "type": "header", "content": "Form" },
     { "type": "text", "id": "bar_caption", "label": "Caption above the form", "default": "Send us a message" },
     { "type": "text", "id": "book_link_label", "label": "Link to the booking section", "default": "Book a call instead", "info": "Beside the caption; goes to the page's booking section. Empty: none." },
-    { "type": "text", "id": "book_nudge_label", "label": "Nudge under the form", "default": "Scroll down to book a call instead", "info": "Goes to the page's booking section. Empty: none." },
+    { "type": "select", "id": "book_nudge_style", "label": "Nudge under the form: look", "options": [{ "value": "statement", "label": "Statement line" }, { "value": "divider", "label": "Divider" }, { "value": "cue", "label": "Scroll cue" }], "default": "statement" },
+    { "type": "text", "id": "book_nudge_lead", "label": "Nudge lead-in", "default": "Rather talk it through?", "info": "Statement line only, shown muted." },
+    { "type": "text", "id": "book_nudge_label", "label": "Nudge under the form", "default": "Book a call below.", "info": "Goes to the page's booking section. Empty: none." },
     { "type": "text", "id": "note", "label": "Note beside the button", "default": "What you share here shapes the first call. We don't use it for anything else." },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Send Message" },
     { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Where messages are sent (the lead board and the email to hello@). Leave empty to use Shopify's own form." },
