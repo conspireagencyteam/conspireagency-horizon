@@ -169,40 +169,46 @@
       return this.state.notice ? '<p class="ca-book__notice" role="alert">' + esc(this.state.notice) + '</p>' : '';
     }
 
+    // The first screen: the days as chips with the soonest selected, its times showing, and once a
+    // time is chosen a full-width "Continue with ..." button (Danny, 2026-12-16: it must look like
+    // something you tap, not page text).
     dayStep() {
       var days = this.days();
       var d = this.data;
+      var s = this.state;
+      var tz = this.tz;
       var title = this.dataset.title || 'Book a ' + (d.duration || 30) + '-minute call';
       if (!days.length) {
         return this.header(title) + '<p class="ca-book__muted">There are no open times in the next four weeks. Email <a href="mailto:hello@conspireagency.com">hello@conspireagency.com</a> and we will find one.</p>';
       }
-      var limit = Date.now() + this.state.shownDays * DAY_MS;
-      var shown = days.filter(function (day, i) { return i < 4 || Date.parse(day.slots[0]) < limit; });
+      if (!s.day || !days.some(function (x) { return x.key === s.day; })) s.day = days[0].key;
+      var limit = Date.now() + s.shownDays * DAY_MS;
+      var shown = days.filter(function (day, i) { return i < 5 || Date.parse(day.slots[0]) < limit || day.key === s.day; });
       var more = shown.length < days.length;
-      var tz = this.tz;
-      var buttons = shown.map(function (day) {
+      var chips = shown.map(function (day, i) {
         var first = day.slots[0];
-        return '<li><button type="button" class="ca-book__day" data-day="' + esc(day.key) + '">' +
+        var on = day.key === s.day;
+        return '<li><button type="button" class="ca-book__day' + (on ? ' is-on' : '') + '" data-day="' + esc(day.key) + '" aria-pressed="' + on + '">' +
+          (i === 0 ? '<span class="ca-book__soonest">Soonest</span>' : '') +
           '<span class="ca-book__day-name">' + esc(fmt(first, tz, { weekday: 'short' })) + '</span>' +
-          '<span class="ca-book__day-date">' + esc(fmt(first, tz, { month: 'short', day: 'numeric' })) + '</span>' +
-          '<span class="ca-book__day-count">' + day.slots.length + (day.slots.length === 1 ? ' time' : ' times') + '</span></button></li>';
+          '<span class="ca-book__day-date">' + esc(fmt(first, tz, { month: 'short', day: 'numeric' })) + '</span></button></li>';
+      }).join('') + (more ? '<li><button type="button" class="ca-book__day ca-book__day--more" data-act="more">More dates</button></li>' : '');
+      var day = days.filter(function (x) { return x.key === s.day; })[0];
+      var times = day.slots.map(function (iso) {
+        var on = iso === s.slot;
+        return '<li><button type="button" class="ca-book__time' + (on ? ' is-on' : '') + '" data-slot="' + esc(iso) + '" aria-pressed="' + on + '">' + esc(fmt(iso, tz, { hour: 'numeric', minute: '2-digit' })) + '</button></li>';
       }).join('');
-      return this.header(title, 'Pick a day. Times are in ' + esc(zoneLabel(tz)) + '.') + this.notice() +
-        '<ul class="ca-book__days">' + buttons + '</ul>' +
-        (more ? '<button type="button" class="ca-book__link ca-book__more" data-act="more">More dates</button>' : '');
+      var chosen = s.slot && day.slots.indexOf(s.slot) !== -1;
+      return this.header(title, 'Times are in ' + esc(zoneLabel(tz)) + '.') + this.notice() +
+        '<ul class="ca-book__days" aria-label="Days with open times">' + chips + '</ul>' +
+        '<p class="ca-book__times-label">' + esc(fmt(day.slots[0], tz, { weekday: 'long', month: 'long', day: 'numeric' })) + '</p>' +
+        '<ul class="ca-book__times" aria-label="Open times">' + times + '</ul>' +
+        (chosen ? '<button type="button" class="ca-book__go" data-act="go">Continue with ' + esc(fmt(s.slot, tz, { weekday: 'short', month: 'short', day: 'numeric' })) + ', ' + esc(fmt(s.slot, tz, { hour: 'numeric', minute: '2-digit' })) + '</button>' : '');
     }
 
     timeStep() {
-      var self = this;
-      var day = this.days().filter(function (x) { return x.key === self.state.day; })[0];
-      if (!day) { this.state.step = 'day'; return this.dayStep(); }
-      var tz = this.tz;
-      var times = day.slots.map(function (iso) {
-        return '<li><button type="button" class="ca-book__time" data-slot="' + esc(iso) + '">' + esc(fmt(iso, tz, { hour: 'numeric', minute: '2-digit' })) + '</button></li>';
-      }).join('');
-      return '<button type="button" class="ca-book__link ca-book__back" data-act="days">All days</button>' +
-        this.header(fmt(day.slots[0], tz, { weekday: 'long', month: 'long', day: 'numeric' }), 'Pick a time. Times are in ' + esc(zoneLabel(tz)) + '.') + this.notice() +
-        '<ul class="ca-book__times">' + times + '</ul>';
+      this.state.step = 'day';
+      return this.dayStep();
     }
 
     questionStep() {
@@ -273,15 +279,25 @@
     bind() {
       var self = this;
       this.querySelectorAll('[data-day]').forEach(function (b) {
-        b.addEventListener('click', function () { self.state.day = b.dataset.day; self.state.step = 'time'; self.state.notice = ''; self.render(); });
+        b.addEventListener('click', function () {
+          if (self.state.day !== b.dataset.day) self.state.slot = null;
+          self.state.day = b.dataset.day;
+          self.state.step = 'day';
+          self.state.notice = '';
+          self.render(false);
+          var again = self.querySelector('[data-day="' + b.dataset.day + '"]');
+          if (again) again.focus({ preventScroll: true });
+        });
       });
       this.querySelectorAll('[data-slot]').forEach(function (b) {
         b.addEventListener('click', function () {
           self.state.slot = b.dataset.slot;
           self.state.notice = '';
-          self.state.step = self.state.resume || self.data.form.steps[0].key;
-          self.state.resume = null;
-          self.render();
+          self.render(false);
+          var go = self.querySelector('.ca-book__go');
+          var again = self.querySelector('[data-slot="' + b.dataset.slot + '"]');
+          if (again) again.focus({ preventScroll: true });
+          if (go && go.scrollIntoView && go.getBoundingClientRect().bottom > window.innerHeight) go.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
       });
       this.querySelectorAll('[data-act]').forEach(function (b) {
@@ -302,12 +318,19 @@
       s.notice = '';
       if (what === 'more') { s.shownDays += 7; this.render(false); return; }
       if (what === 'days') { s.step = 'day'; this.render(); return; }
-      if (what === 'change') { s.resume = s.step; s.step = 'time'; this.render(); return; }
+      if (what === 'go') {
+        if (!s.slot) return;
+        s.step = s.resume || this.data.form.steps[0].key;
+        s.resume = null;
+        this.render();
+        return;
+      }
+      if (what === 'change') { s.resume = s.step; s.step = 'day'; this.render(); return; }
       if (what === 'prev') {
         this.collect(this.querySelector('form.ca-book__form'));
         var keys = this.data.form.steps.map(function (x) { return x.key; });
         var i = keys.indexOf(s.step);
-        s.step = i > 0 ? keys[i - 1] : 'time';
+        s.step = i > 0 ? keys[i - 1] : 'day';
         this.render();
       }
     }
@@ -393,7 +416,7 @@
             self.data.slots.sort();
             s.resume = s.step;
             s.slot = null;
-            s.step = self.days().some(function (d) { return d.key === s.day; }) ? 'time' : 'day';
+            s.step = 'day';
             s.notice = 'That time was just taken. Pick another and we will keep your answers.';
             self.render();
             return;
