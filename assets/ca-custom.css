@@ -867,9 +867,20 @@ a.button-custom.ca-btn--roll:hover {
   border-block-end-color: rgb(var(--color-foreground-rgb));
 }
 
+/* Focus: the underline thickens in the text colour instead of a box (Danny, 2026-12-17: Chrome
+   draws the focus box on a select after a mouse pick too, which looked like a stuck state). Still
+   plain to see from the keyboard. The message box gets the same 2px line all round. */
+.ca-form .ca-field__input:focus,
 .ca-form .ca-field__input:focus-visible {
-  outline: 2px solid rgb(var(--color-foreground-rgb));
-  outline-offset: 4px;
+  outline: none;
+  border-block-end-color: rgb(var(--color-foreground-rgb));
+  box-shadow: 0 1px 0 0 rgb(var(--color-foreground-rgb));
+}
+
+.ca-form textarea.ca-field__input:focus,
+.ca-form textarea.ca-field__input:focus-visible {
+  border-color: rgb(var(--color-foreground-rgb));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb));
 }
 
 .ca-form select.ca-field__input {
