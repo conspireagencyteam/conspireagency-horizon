@@ -109,10 +109,25 @@
 
       // The booking module (assets/ca-book.js) books through the brain, not Calendly's widget, so it
       // announces its own booking; reported like a Calendly booking, once per booking.
-      document.addEventListener("ca:booking-scheduled", function () {
+      // Calendly's own Meta integration fired invitee_event_type_page and invitee_meeting_scheduled
+      // from inside its widget, and the agency ad sets optimise on them (house brief, section 8). The
+      // module books through the API, so it fires the same two events itself, with the parameter
+      // Calendly sends (event_type_name; read from Calendly's widget 2026-12-16), once per booking.
+      // Danny, 2026-12-16: fire both on a successful booking so the ad sets keep optimising unchanged.
+      document.addEventListener("ca:booking-scheduled", function (e) {
+        var detail = (e && e.detail) || {};
+        if (detail.id) {
+          try {
+            if (sessionStorage.getItem("ca_booked_" + detail.id)) return;
+            sessionStorage.setItem("ca_booked_" + detail.id, "1");
+          } catch (err) {}
+        }
         oaiq("measure", "appointment_scheduled", { type: "customer_action" });
         window.gtag("event", "conversion", { send_to: "AW-852658178/0p8cCLWnrvQcEIKQypYD" });
         reportLead("booking_module");
+        var params = { event_type_name: detail.eventName || "" };
+        window.fbq("trackCustom", "invitee_event_type_page", params);
+        window.fbq("trackCustom", "invitee_meeting_scheduled", params);
       });
       // Calendly inline widgets announce bookings via postMessage
       window.addEventListener("message", function (e) {

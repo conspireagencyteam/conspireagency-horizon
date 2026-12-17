@@ -419,8 +419,10 @@
     announce() {
       var live = this.querySelector('[data-ca-book-live]');
       if (live) live.textContent = 'Your call is booked.';
+      if (this.dataset.announced) return;
+      this.dataset.announced = '1';
       try {
-        document.dispatchEvent(new CustomEvent('ca:booking-scheduled', { detail: { event: this.dataset.event || '', page: window.location.pathname } }));
+        document.dispatchEvent(new CustomEvent('ca:booking-scheduled', { detail: { id: (this.result && this.result.startTime ? this.result.startTime : '') + '|' + (this.state.answers.email || ''), eventName: (this.data && this.data.eventName) || '', event: this.dataset.event || '', page: window.location.pathname } }));
       } catch (e) { /* old browsers */ }
       var root = this.closest('.ca-booking');
       if (root && root.hasAttribute('data-booked-enabled') && typeof window.caBookingShowBooked === 'function') window.caBookingShowBooked(root, false);
