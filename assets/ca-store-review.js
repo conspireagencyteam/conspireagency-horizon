@@ -58,6 +58,15 @@ class CaStoreReview extends HTMLElement {
     this.button = this.form.querySelector('button[type="submit"]');
     this.panel = this.querySelector('[data-panel]');
     this.statusEl = this.querySelector('[data-status]');
+    // The whole bar is the field: a click on the globe or on https:// starts typing too.
+    this.form.querySelector('.ca-sr__bar').addEventListener('click', (e) => {
+      if (!e.target.closest('button')) this.input.focus();
+    });
+    // The bar already says https://, so a pasted address loses its own.
+    this.input.addEventListener('input', () => {
+      const bare = this.input.value.replace(/^\s*https?:\/\//i, '');
+      if (bare !== this.input.value) this.input.value = bare;
+    });
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.start();
