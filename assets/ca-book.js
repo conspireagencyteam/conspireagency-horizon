@@ -189,9 +189,9 @@
         var first = day.slots[0];
         var on = day.key === s.day;
         return '<li><button type="button" class="ca-book__day' + (on ? ' is-on' : '') + '" data-day="' + esc(day.key) + '" aria-pressed="' + on + '">' +
-          (i === 0 ? '<span class="ca-book__soonest">Soonest</span>' : '') +
           '<span class="ca-book__day-name">' + esc(fmt(first, tz, { weekday: 'short' })) + '</span>' +
-          '<span class="ca-book__day-date">' + esc(fmt(first, tz, { month: 'short', day: 'numeric' })) + '</span></button></li>';
+          '<span class="ca-book__day-date">' + esc(fmt(first, tz, { month: 'short', day: 'numeric' })) + '</span>' +
+          (i === 0 ? '<span class="ca-book__soonest">Soonest</span>' : '') + '</button></li>';
       }).join('') + (more ? '<li><button type="button" class="ca-book__day ca-book__day--more" data-act="more">More dates</button></li>' : '');
       var day = days.filter(function (x) { return x.key === s.day; })[0];
       var times = day.slots.map(function (iso) {
