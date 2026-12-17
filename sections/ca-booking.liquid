@@ -30,7 +30,7 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign layout = section.settings.layout | default: 'centered'
+  assign layout = section.settings.layout | default: 'card'
   if section.settings.booking_mode == 'calendly'
     assign layout = 'montage'
   endif
@@ -259,7 +259,7 @@
       </div>
       {%- else -%}
       <div class="ca-booking__calendar ca-booking__calendar--module" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
-        {%- if layout == 'centered' -%}
+        {%- if layout == 'centered' or layout == 'card' -%}
           <div class="ca-booking__centered-head">
             {%- if section.settings.book_eyebrow != blank -%}
               <p class="ca-eyebrow ca-booking__panel-eyebrow">{{ section.settings.book_eyebrow }}</p>
@@ -1463,6 +1463,78 @@
     opacity: 0 !important;
     visibility: hidden !important;
   }
+
+  /* ---- Layout "card" (Danny, 2026-12-16): one card, a near-black header band over the white
+     calendar, shared corners and one shadow, no seam. ---------------------- */
+  .ca-booking__grid--card {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+
+  .ca-booking__grid--card .ca-booking__calendar {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-head {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 44px 56px 40px;
+    background-color: #0d110d;
+    color: #fff;
+    text-align: start;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-head .ca-booking__panel-eyebrow {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-heading {
+    color: #fff;
+    max-width: 18ch;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-line {
+    color: rgb(255 255 255 / 0.82);
+  }
+
+  .ca-booking__grid--card .ca-book__body {
+    padding: 36px 56px 44px;
+  }
+
+  .ca-booking__grid--card .ca-book__form,
+  .ca-booking__grid--card .ca-book__picked,
+  .ca-booking__grid--card .ca-book__notice {
+    max-width: 640px;
+  }
+
+  .ca-booking__grid--card .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-booking__grid--card {
+      grid-template-rows: none;
+    }
+
+    .ca-booking__grid--card .ca-booking__centered-head {
+      padding: 32px 20px 28px;
+    }
+
+    .ca-booking__grid--card .ca-book__body {
+      padding: 28px 20px 32px;
+    }
+
+    .ca-booking__grid--card .ca-booking__centered-heading {
+      font-size: var(--ca-fs-36);
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -1648,11 +1720,12 @@
       "id": "layout",
       "label": "Layout",
       "options": [
-        { "value": "panel", "label": "Panel: what to expect beside the calendar" },
+        { "value": "card", "label": "Card: dark header over the calendar" },
+        { "value": "panel", "label": "Panel: what to expect beside it" },
         { "value": "centered", "label": "Centered: one wide card" },
         { "value": "montage", "label": "Photo montage (before 2026-12-16)" }
       ],
-      "default": "centered",
+      "default": "card",
       "info": "The Calendly embed always uses the photo montage."
     },
     { "type": "text", "id": "book_eyebrow", "label": "Eyebrow", "default": "Book a call" },
@@ -1660,7 +1733,7 @@
     { "type": "text", "id": "expect_1", "label": "What to expect, line 1 (panel)", "default": "On Google Meet." },
     { "type": "text", "id": "expect_2", "label": "What to expect, line 2 (panel)", "default": "We learn about your store." },
     { "type": "text", "id": "expect_3", "label": "What to expect, line 3 (panel)", "default": "We'll tell you straight if we're the right fit." },
-    { "type": "text", "id": "centered_line", "label": "What to expect (centered)", "default": "On Google Meet, we learn about your store and tell you plainly if we're the right fit." },
+    { "type": "text", "id": "centered_line", "label": "What to expect (card and centered)", "default": "On Google Meet, we learn about your store and tell you plainly if we're the right fit." },
     { "type": "text", "id": "module_title", "label": "Calendar heading", "default": "Choose a time" },
     { "type": "image_picker", "id": "panel_photo", "label": "Photo (panel, optional)", "info": "A single portrait. Leave empty when there is none." },
     { "type": "text", "id": "panel_photo_alt", "label": "Photo alt text", "default": "A senior strategist at Conspire" },
