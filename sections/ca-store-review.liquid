@@ -1,0 +1,423 @@
+{%- comment -%}
+  ca-store-review.liquid: the store review, on one unlisted page (Danny, 2026-12-17).
+
+  /pages/store-review is live and linked from nowhere, so the team can test the review and say what
+  it got wrong. The page's seo.hidden metafield keeps it out of search and the sitemap. The address
+  field is the hero and stays put; assets/ca-store-review.js shows the rest under it. The brain does
+  the reading (wireframes docs/STORE-REVIEW.md).
+{%- endcomment -%}
+
+{%- liquid
+  assign api_base = section.settings.api_base | default: 'https://projects.conspireagency.com' | strip
+  assign input_id = 'ca-sr-store-' | append: section.id
+-%}
+
+<div
+  class="ca-sr spacing-style color-custom-{{ section.id }}{% render 'ca-invert', color: section.settings.background_color %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  {% render 'contrast-override',
+    background_color: section.settings.background_color,
+    text_color: section.settings.text_color,
+    section_id: section.id
+  %}
+  <div class="ca-inner">
+    <ca-store-review class="ca-sr__app" data-api="{{ api_base | escape }}">
+      {%- if section.settings.heading != blank -%}<h1 class="ca-sr__h1">{{ section.settings.heading }}</h1>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p class="ca-sr__lede">{{ section.settings.text }}</p>{%- endif -%}
+
+      <form class="ca-sr__start ca-form" data-start novalidate>
+        <label class="ca-sr-only" for="{{ input_id }}">Store address</label>
+        <div class="ca-sr__row">
+          <input
+            class="ca-field__input ca-sr__input"
+            id="{{ input_id }}"
+            name="storeUrl"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="300"
+            placeholder="yourbrand.com"
+            aria-describedby="{{ input_id }}-help {{ input_id }}-error"
+          >
+          <button type="submit" class="ca-button">{{ section.settings.button_label | default: 'Review' }}</button>
+        </div>
+        <p class="ca-sr__small ca-sr__error" id="{{ input_id }}-error" data-error role="alert" hidden></p>
+        <p class="ca-sr__small" id="{{ input_id }}-help">{{ section.settings.help }}</p>
+        <p class="ca-sr__small" data-last hidden></p>
+        <div class="ca-form__trap" aria-hidden="true">
+          <label for="{{ input_id }}-website">Website</label>
+          <input id="{{ input_id }}-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+      </form>
+
+      <div class="ca-sr__panel" data-panel hidden></div>
+      <p class="ca-sr-only" role="status" aria-live="polite" data-status></p>
+      <noscript><p class="ca-sr__small">The review needs JavaScript.</p></noscript>
+    </ca-store-review>
+  </div>
+</div>
+
+<script src="{{ 'ca-store-review.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+{% stylesheet %}
+  .ca-sr {
+    background-color: var(--color-background);
+  }
+
+  .ca-sr__app {
+    display: block;
+  }
+
+  .ca-sr__h1 {
+    margin: 0;
+    max-width: 12em;
+    font-size: var(--ca-fs-86);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .ca-sr__lede,
+  .ca-sr__text {
+    margin: 0;
+    max-width: 640px;
+    font-size: var(--ca-fs-18);
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    color: var(--ca-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .ca-sr__lede {
+    margin-block-start: 24px;
+  }
+
+  .ca-sr__main .ca-sr__text + .ca-sr__text {
+    margin-block-start: 12px;
+  }
+
+  .ca-sr .ca-sr__start {
+    position: relative;
+    display: block;
+    margin-block-start: 64px;
+  }
+
+  .ca-sr__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+  }
+
+  .ca-form .ca-sr__input.ca-field__input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    font-size: var(--ca-fs-48);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .ca-sr__row .ca-button {
+    flex: 0 0 auto;
+    margin-block-end: 12px;
+  }
+
+  .ca-sr__small {
+    margin: 16px 0 0;
+    max-width: 640px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ca-muted);
+  }
+
+  .ca-sr .ca-sr__error {
+    color: #b3261e;
+  }
+
+  .ca-sr a:not(.ca-button) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ca-sr__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .ca-sr button.ca-button[disabled] {
+    cursor: progress;
+  }
+
+  .ca-sr button.ca-button.is-busy::before {
+    box-sizing: border-box;
+    border: 2px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-top-color: rgb(var(--color-foreground-rgb));
+    border-radius: 50%;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    animation: ca-sr-spin 0.8s linear infinite;
+  }
+
+  @keyframes ca-sr-spin {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+  }
+
+  .ca-sr__panel {
+    margin-block-start: 80px;
+    scroll-margin-block-start: calc(var(--ca-header-height, 117px) + 24px);
+  }
+
+  .ca-sr__panel[hidden] {
+    display: none;
+  }
+
+  .ca-sr__title {
+    margin: 12px 0 0;
+    font-size: var(--ca-fs-48);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    outline: none;
+    overflow-wrap: anywhere;
+  }
+
+  .ca-sr__title + .ca-sr__text,
+  .ca-sr__plain .ca-sr__text,
+  header + .ca-sr__text {
+    margin-block-start: 16px;
+  }
+
+  .ca-sr__scan {
+    display: block;
+    height: 2px;
+    margin-block-start: 32px;
+    background: linear-gradient(90deg, var(--ca-hairline), var(--ca-muted), var(--ca-hairline));
+    background-size: 200% 100%;
+    animation: ca-sr-scan 1.2s linear infinite;
+  }
+
+  @keyframes ca-sr-scan {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-sr__scan,
+    .ca-sr button.ca-button.is-busy::before {
+      animation: none;
+    }
+  }
+
+  .ca-sr__findings {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ca-sr__block {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    margin-block-start: 40px;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--ca-hairline-strong);
+  }
+
+  .ca-sr__side {
+    grid-column: 1 / span 3;
+    min-width: 0;
+  }
+
+  .ca-sr__main {
+    grid-column: 5 / -1;
+    min-width: 0;
+  }
+
+  .ca-sr__finding {
+    margin: 0 0 12px;
+    max-width: 24em;
+    font-size: var(--ca-fs-32);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .ca-sr__evidence {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--ca-hairline);
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--ca-muted);
+  }
+
+  .ca-sr__evidence li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 8px 24px;
+    padding: 12px 0;
+    border-block-end: 1px solid var(--ca-hairline);
+    overflow-wrap: anywhere;
+  }
+
+  .ca-sr__picks {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ca-sr__pick {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .ca-sr__pick input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .ca-sr__pick span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 16px;
+    border: 1px solid var(--ca-hairline-strong);
+    border-radius: 100px;
+    font-size: var(--ca-fs-18);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .ca-sr__pick:hover span {
+    border-color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-sr__pick input:checked + span {
+    border-color: rgb(var(--color-foreground-rgb));
+    background-color: rgb(var(--color-foreground-rgb));
+    color: var(--color-background);
+  }
+
+  .ca-sr__pick input:focus-visible + span {
+    outline: 2px solid rgb(var(--color-foreground-rgb));
+    outline-offset: 3px;
+  }
+
+  .ca-sr .ca-sr__note-wrap {
+    display: block;
+    margin-block-start: 20px;
+  }
+
+  .ca-sr .ca-sr__feedback {
+    display: block;
+  }
+
+  .ca-sr__fields {
+    display: grid;
+    gap: 32px;
+  }
+
+  .ca-form textarea.ca-field__input.ca-sr__missed {
+    min-height: 120px;
+  }
+
+  .ca-sr__save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+
+  .ca-sr__saved {
+    flex: 1 1 280px;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ca-muted);
+  }
+
+  .ca-sr__book {
+    margin-block-start: 40px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ca-sr__side,
+    .ca-sr__main {
+      grid-column: 1 / -1;
+    }
+
+    /* Read the finding, then judge it. */
+    .ca-sr__findings .ca-sr__main {
+      order: -1;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-sr .ca-sr__start {
+      margin-block-start: 40px;
+    }
+
+    .ca-sr__row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ca-sr__row .ca-button {
+      align-self: flex-start;
+      margin-block-end: 0;
+    }
+
+    .ca-sr__panel {
+      margin-block-start: 56px;
+    }
+
+    .ca-sr__evidence li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Store review",
+  "tag": "section",
+  "class": "ca-store-review-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What would we fix in your store?" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Review" },
+    { "type": "text", "id": "help", "label": "Under the field" },
+    { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Change only to test against another server." },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "t:settings.background", "default": "#F2F2F2" },
+    { "type": "color", "id": "text_color", "label": "t:settings.text" },
+    { "type": "header", "content": "t:content.padding" },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 120 }
+  ],
+  "presets": [{ "name": "Store review", "category": "Conspire" }]
+}
+{% endschema %}
