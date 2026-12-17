@@ -11,9 +11,10 @@
             sharpening and brightening until they reach the front rim and fade,
             cycling seamlessly. Depth is faked with per-phase scale, z-index,
             blur and opacity.
-    RIGHT : a Calendly inline embed (matches the live site).
-
-  Calendly is lazy-loaded by the <ca-calendly> element at the bottom of this file.
+    RIGHT : our booking module (<ca-book>, assets/ca-book.js, 2026-12-16): open days, then a
+            time, then the contact form's questions, booked by the brain through Calendly's
+            API. "Booking: Calendly embed" shows Calendly's inline widget instead, lazy-loaded
+            by the <ca-calendly> element at the bottom of this file (also the module's fallback).
 
   The copy over the montage can come from the article: the two "Article metafield
   key" settings name custom.* metafields (single or multi-line text) that replace the
@@ -29,6 +30,10 @@
 {%- endcomment -%}
 
 {%- liquid
+  assign layout = section.settings.layout | default: 'card'
+  if section.settings.booking_mode == 'calendly'
+    assign layout = 'montage'
+  endif
   assign photos = section.blocks
   assign photo_count = photos.size
   assign montage_bg = section.settings.montage_background | default: '#0d110d'
@@ -97,7 +102,7 @@
     section_id: section.id
   %}
   <div class="ca-inner">
-    {%- if section.settings.heading != blank or section.settings.eyebrow != blank -%}
+    {%- if layout == 'montage' and section.settings.heading != blank or layout == 'montage' and section.settings.eyebrow != blank -%}
       <div class="ca-booking__head">
         {%- if section.settings.heading != blank -%}
           <h2 class="ca-booking__heading">{{ section.settings.heading }}</h2>
@@ -108,7 +113,33 @@
       </div>
     {%- endif -%}
 
-    <div class="ca-booking__grid">
+    <div class="ca-booking__grid ca-booking__grid--{{ layout }}">
+      {%- if layout == 'panel' -%}
+      {%- comment -%}
+        LEFT (layout "panel", 2026-12-16): a calm near-black panel in the testimonial block's look,
+        saying what the call is. Danny: the montage and its Contact Us button made the section hard
+        to read as a booking section.
+      {%- endcomment -%}
+      <div class="ca-booking__panel">
+        {%- if section.settings.panel_photo != blank -%}
+          <div class="ca-booking__panel-photo">
+            {{ section.settings.panel_photo | image_url: width: 240 | image_tag: width: 120, height: 120, loading: 'lazy', alt: section.settings.panel_photo_alt | default: 'A senior strategist at Conspire' }}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.book_eyebrow != blank -%}
+          <p class="ca-eyebrow ca-booking__panel-eyebrow">{{ section.settings.book_eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.book_heading != blank -%}
+          <h2 class="ca-booking__panel-heading">{{ section.settings.book_heading }}</h2>
+        {%- endif -%}
+        <ul class="ca-booking__expect">
+          {%- for i in (1..3) -%}
+            {%- capture key -%}expect_{{ i }}{%- endcapture -%}
+            {%- if section.settings[key] != blank -%}<li>{{ section.settings[key] }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      {%- elsif layout == 'montage' -%}
       {%- comment -%} LEFT — top-down spiral-staircase photo montage {%- endcomment -%}
       <div class="ca-booking__montage" style="--ca-montage-bg: {{ montage_bg }};">
         {%- if photo_count > 0 -%}
@@ -199,7 +230,14 @@
         {%- endif -%}
       </div>
 
-      {%- comment -%} RIGHT — Calendly inline embed {%- endcomment -%}
+      {%- endif -%}
+
+      {%- comment -%}
+        RIGHT: our own booking module (assets/ca-book.js; the brain books through Calendly's API),
+        or, with "Booking" set to Calendly embed, Calendly's own inline widget as before. The module
+        falls back to that widget by itself when the brain cannot be reached.
+      {%- endcomment -%}
+      {%- if section.settings.booking_mode == 'calendly' -%}
       <div class="ca-booking__calendar" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
         {%- if section.settings.calendly_url != blank -%}
           {%- comment -%}
@@ -219,6 +257,38 @@
           <p class="ca-booking__empty">Add a <strong>Calendly URL</strong> in this section's settings.</p>
         {%- endif -%}
       </div>
+      {%- else -%}
+      <div class="ca-booking__calendar ca-booking__calendar--module" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
+        {%- if layout == 'centered' or layout == 'card' -%}
+          <div class="ca-booking__centered-head">
+            {%- if section.settings.book_eyebrow != blank -%}
+              <p class="ca-eyebrow ca-booking__panel-eyebrow">{{ section.settings.book_eyebrow }}</p>
+            {%- endif -%}
+            {%- if section.settings.book_heading != blank -%}
+              <h2 class="ca-booking__centered-heading">{{ section.settings.book_heading }}</h2>
+            {%- endif -%}
+            {%- if section.settings.centered_line != blank -%}
+              <p class="ca-booking__centered-line">{{ section.settings.centered_line }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <ca-book
+          data-title="{% unless layout == 'montage' %}{{ section.settings.module_title | escape }}{% endunless %}"
+          class="ca-book"
+          data-api="{{ section.settings.api_base | default: 'https://projects.conspireagency.com' | escape }}"
+          data-event="{{ section.settings.calendly_url | escape }}"
+          data-fallback="{{ section.settings.calendly_url | escape }}"
+          data-fallback-height="{{ section.settings.calendly_height | default: 700 }}"
+          data-section="{{ section.id }}"
+        >
+          <div class="ca-book__body">
+            <p class="ca-book__muted">Finding open times…</p>
+            <noscript><a class="ca-booking__fallback" href="{{ section.settings.calendly_url }}" target="_blank" rel="noopener">Open the scheduler</a></noscript>
+          </div>
+        </ca-book>
+        <script src="{{ 'ca-book.js' | asset_url }}" defer></script>
+      </div>
+      {%- endif -%}
 
       {%- comment -%} AFTER A BOOKING: what to expect on the call (see the header comment) {%- endcomment -%}
       {%- if booked_now -%}
@@ -230,6 +300,15 @@
     <p class="visually-hidden" role="status" data-ca-booked-status></p>
   </div>
 </div>
+
+{%- if section.settings.sticky_label != blank and section.settings.booking_mode != 'calendly' -%}
+  {%- comment -%}
+    Phones (Danny, 2026-12-16): a sticky "Book a call" that scrolls to this section, shown once the
+    page's first section is out of view and hidden while the booking section is on screen. Only
+    the first booking section on a page runs it (the script below).
+  {%- endcomment -%}
+  <a class="ca-booking__sticky" href="#book-a-call" data-ca-booking-sticky hidden>{{ section.settings.sticky_label }}</a>
+{%- endif -%}
 
 {% stylesheet %}
   .ca-booking {
@@ -463,6 +542,285 @@
     text-underline-offset: 3px;
   }
 
+  /* ---- RIGHT: our booking module (assets/ca-book.js) -------------------- */
+  .ca-booking__calendar--module {
+    align-items: stretch;
+    justify-content: stretch;
+    color: #0d110d;
+    --color-foreground-rgb: 13 17 13;
+  }
+
+  .ca-book {
+    display: block;
+    width: 100%;
+  }
+
+  .ca-book--fallback {
+    display: flex;
+    align-items: center;
+  }
+
+  .ca-book__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 36px 32px;
+  }
+
+  .ca-book__head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ca-book__title {
+    margin: 0;
+    font-size: var(--ca-fs-24);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  .ca-book__title:focus {
+    outline: none;
+  }
+
+  .ca-book__muted,
+  .ca-book__text {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  .ca-book__text {
+    color: rgb(var(--color-foreground-rgb) / 0.8);
+  }
+
+  .ca-book__text a,
+  .ca-book__muted a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ca-book__days,
+  .ca-book__times {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ca-book__days {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+
+  .ca-book__times {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .ca-book__day,
+  .ca-book__time {
+    width: 100%;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-radius: 16px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ca-book__day {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 12px 14px;
+    text-align: start;
+  }
+
+  .ca-book__time {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 100px;
+    font-size: 1rem;
+  }
+
+  .ca-book__day:hover,
+  .ca-book__time:hover,
+  .ca-book__day:focus-visible,
+  .ca-book__time:focus-visible {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+    outline: none;
+  }
+
+  .ca-book__day-name {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+
+  .ca-book__day-date {
+    font-size: var(--ca-fs-18);
+    white-space: nowrap;
+  }
+
+  .ca-book__day-count {
+    font-size: 0.8125rem;
+    opacity: 0.6;
+  }
+
+  .ca-book__link {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .ca-book__back::before {
+    content: "\2190\00a0";
+  }
+
+  .ca-book__picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 100px;
+    font-size: 1rem;
+  }
+
+  .ca-book__notice {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: #f2f2f2;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  /* ca-custom.css loads after section styles and sets .ca-form to two columns. */
+  .ca-book .ca-book__form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .ca-book .ca-book__form > * {
+    grid-column: 1 / -1;
+  }
+
+  .ca-book__choice {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .ca-book__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ca-book__pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .ca-book__pill input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .ca-book__pill span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-radius: 100px;
+    font-size: 1rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ca-book__pill:hover span {
+    border-color: #0d110d;
+  }
+
+  .ca-book__pill input:checked + span {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+  }
+
+  .ca-book__pill input:focus-visible + span {
+    outline: 2px solid #0d110d;
+    outline-offset: 2px;
+  }
+
+  .ca-book__textarea {
+    resize: vertical;
+    min-height: 3.5em;
+  }
+
+  .ca-book__error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #b42318;
+  }
+
+  .ca-book__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ca-book__next[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .ca-book__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @media screen and (max-width: 749px) {
+    /* The desktop minimum keeps the row level with the montage; stacked, it only leaves white space. */
+    .ca-booking__calendar--module {
+      min-height: 0;
+    }
+
+    .ca-book__body {
+      padding: 28px 20px;
+    }
+  }
+
   /* ---- AFTER A BOOKING: what to expect on the call ---------------------- */
   /* Shares the montage's grid cell on wide screens (a scrim over the spiral,
      which keeps moving behind it) and takes its own row under the calendar on
@@ -648,6 +1006,589 @@
       backdrop-filter: none;
     }
   }
+
+  /* ---- Layouts "panel" and "centered" (2026-12-16) ---------------------- */
+  .ca-booking__grid--panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  }
+
+  .ca-booking__panel {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    padding: 56px;
+    border-radius: 20px;
+    background-color: #0d110d;
+    color: #fff;
+    min-height: var(--ca-booking-h, 560px);
+  }
+
+  .ca-booking__panel .ca-booking__panel-heading {
+    color: #fff;
+  }
+
+  .ca-booking__centered-heading {
+    color: #0d110d;
+  }
+
+  .ca-booking__panel-photo img {
+    display: block;
+    width: 96px;
+    height: 96px;
+    border-radius: 100px;
+    object-fit: cover;
+  }
+
+  .ca-booking__panel-eyebrow {
+    margin: 0;
+  }
+
+  .ca-booking__panel .ca-booking__panel-eyebrow {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .ca-booking__panel-heading,
+  .ca-booking__centered-heading {
+    margin: 0;
+    font-size: var(--ca-fs-48);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    max-width: 14ch;
+  }
+
+  .ca-booking__expect {
+    display: grid;
+    gap: 0;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 30em;
+  }
+
+  .ca-booking__expect li {
+    padding: 14px 0;
+    border-block-start: 1px solid rgb(255 255 255 / 0.16);
+    font-size: var(--ca-fs-18);
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .ca-booking__grid--panel .ca-book__body {
+    padding: 48px 40px;
+    gap: 24px;
+  }
+
+  .ca-booking__grid--panel .ca-book__title {
+    font-size: var(--ca-fs-32);
+  }
+
+  .ca-booking__grid--panel .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ca-booking__grid--centered {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+
+  .ca-booking__grid--centered .ca-booking__calendar {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 56px 56px 24px;
+  }
+
+  .ca-booking__centered-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding-block-end: 12px;
+    text-align: center;
+  }
+
+  .ca-booking__centered-head .ca-booking__panel-eyebrow {
+    color: rgb(13 17 13 / 0.6);
+  }
+
+  .ca-booking__centered-heading {
+    max-width: none;
+  }
+
+  .ca-booking__centered-line {
+    margin: 0;
+    max-width: 40em;
+    font-size: var(--ca-fs-18);
+    line-height: 1.5;
+    color: rgb(13 17 13 / 0.7);
+  }
+
+  .ca-booking__grid--centered .ca-book__body {
+    padding: 32px 0 24px;
+  }
+
+  .ca-booking__grid--centered .ca-book__days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .ca-booking__grid--centered .ca-book__times {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .ca-booking__grid--centered .ca-book__form,
+  .ca-booking__grid--centered .ca-book__picked,
+  .ca-booking__grid--centered .ca-book__notice {
+    max-width: 640px;
+  }
+
+  .ca-booking__grid--centered .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ca-booking__grid--panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ca-booking__grid--panel .ca-booking__panel {
+      grid-row: 1;
+      min-height: 0;
+      padding: 40px 28px;
+    }
+
+    .ca-booking__grid--panel .ca-booking__calendar {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .ca-booking__grid--panel .ca-booking__booked {
+      grid-row: 3;
+    }
+
+    .ca-booking__grid--centered .ca-book__days {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-booking__grid--panel,
+    .ca-booking__grid--centered {
+      grid-template-rows: none;
+    }
+
+    .ca-booking__grid--panel .ca-book__body {
+      padding: 28px 20px;
+    }
+
+    .ca-booking__grid--centered .ca-booking__calendar {
+      padding: 36px 20px 8px;
+    }
+
+    .ca-booking__panel-heading,
+    .ca-booking__centered-heading {
+      font-size: var(--ca-fs-36);
+    }
+
+    /* Phones: the panel stays short so the calendar is on the first screen or close to it. */
+    .ca-booking__grid--panel .ca-booking__panel {
+      gap: 12px;
+      padding: 28px 20px;
+    }
+
+    .ca-booking__expect {
+      margin-block-start: 4px;
+    }
+
+    .ca-booking__expect li {
+      padding: 8px 0;
+      font-size: 1rem;
+    }
+
+    .ca-booking__grid--panel {
+      gap: 12px;
+    }
+  }
+
+  /* ---- Picker, second pass (Danny on his iPhone, 2026-12-16) ------------- */
+  .ca-booking__calendar--module {
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgb(13 17 13 / 0.05), 0 16px 40px rgb(13 17 13 / 0.10);
+  }
+
+  .ca-book .ca-book__days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Every chip as tall as the Soonest one. */
+  .ca-book .ca-book__days > li {
+    display: flex;
+  }
+
+  .ca-book .ca-book__days > li > .ca-book__day {
+    flex: 1 1 auto;
+  }
+
+  .ca-book .ca-book__day {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: auto;
+    min-width: 76px;
+    /* The Soonest chip's height, so a wrapped second row matches the first. */
+    min-height: 92px;
+    padding: 10px 14px;
+    border: 1.5px solid rgb(13 17 13 / 0.28);
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .ca-book .ca-book__day:hover {
+    border-color: #0d110d;
+    background-color: #f2f2f2;
+    color: inherit;
+  }
+
+  .ca-book .ca-book__day:active,
+  .ca-book .ca-book__time:active,
+  .ca-book .ca-book__go:active {
+    transform: scale(0.97);
+  }
+
+  .ca-book .ca-book__day.is-on {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+  }
+
+  .ca-book .ca-book__day:focus-visible,
+  .ca-book .ca-book__time:focus-visible,
+  .ca-book .ca-book__go:focus-visible {
+    outline: 2px solid #0d110d;
+    outline-offset: 3px;
+  }
+
+  .ca-book .ca-book__day--more {
+    border-style: dashed;
+    font-size: 0.9375rem;
+  }
+
+  .ca-book .ca-book__day-name {
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  .ca-book .ca-book__day-date {
+    font-size: 1.0625rem;
+  }
+
+  /* Inside the chip, under the date, so it never covers the weekday. */
+  .ca-book__soonest {
+    margin-block-start: 4px;
+    padding: 1px 8px;
+    border-radius: 100px;
+    background-color: #f2f2f2;
+    color: #0d110d;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ca-book .ca-book__day.is-on .ca-book__soonest {
+    background-color: #fff;
+  }
+
+  .ca-book__times-label {
+    margin: 8px 0 -6px;
+    font-size: 1rem;
+    color: rgb(13 17 13 / 0.7);
+  }
+
+  .ca-book .ca-book__times {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+  }
+
+  .ca-book .ca-book__time {
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1.5px solid rgb(13 17 13 / 0.28);
+    border-radius: 100px;
+    background: #fff;
+    font-size: 1.0625rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .ca-book .ca-book__time:hover {
+    border-color: #0d110d;
+    background-color: #f2f2f2;
+    color: inherit;
+  }
+
+  .ca-book .ca-book__time.is-on {
+    border-color: #0d110d;
+    background-color: #0d110d;
+    color: #fff;
+  }
+
+  .ca-book__go {
+    width: 100%;
+    min-height: 56px;
+    margin-block-start: 4px;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 100px;
+    background-color: #0d110d;
+    color: #fff;
+    font: inherit;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .ca-book__go:hover {
+    background-color: #2a2f2a;
+  }
+
+  .ca-booking__sticky {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    /* Days scroll sideways on phones instead of wrapping into a wall of boxes. */
+    .ca-book .ca-book__days {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -20px;
+      padding: 4px 20px 6px;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 20px;
+      scrollbar-width: none;
+    }
+
+    .ca-book .ca-book__days::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ca-book .ca-book__days > li {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+    }
+
+    .ca-book .ca-book__times {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ca-book .ca-book__time {
+      padding: 12px 6px;
+      font-size: 1rem;
+    }
+
+    .ca-book__go {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-inline: 16px;
+    }
+
+    .ca-booking__sticky {
+      position: fixed;
+      inset-inline: 16px;
+      inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      border-radius: 100px;
+      background-color: #0d110d;
+      color: #fff;
+      font-size: 1.0625rem;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    .ca-booking__sticky[hidden] {
+      display: none;
+    }
+
+    .ca-booking__sticky[data-visible] {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .ca-booking__sticky:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -5px;
+    }
+
+    /* The phone sticky replaces the header's floating pill on these pages. */
+    body:has([data-ca-booking-sticky][data-active]) [data-ca-header-float] {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-booking__sticky {
+      transition: none;
+    }
+  }
+
+  /* While the booking section is on screen the header's floating pill steps aside. */
+  body[data-ca-booking-onscreen] [data-ca-header-float] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  /* ---- Layout "card" (Danny, 2026-12-16): one card, a near-black header band over the white
+     calendar, shared corners and one shadow, no seam. ---------------------- */
+  .ca-booking__grid--card {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+
+  .ca-booking__grid--card .ca-booking__calendar {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-head {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 44px 56px 40px;
+    background-color: #0d110d;
+    color: #fff;
+    text-align: start;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-head .ca-booking__panel-eyebrow {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-heading {
+    color: #fff;
+    max-width: 18ch;
+  }
+
+  .ca-booking__grid--card .ca-booking__centered-line {
+    color: rgb(255 255 255 / 0.82);
+  }
+
+  .ca-booking__grid--card .ca-book__body {
+    padding: 36px 56px 44px;
+  }
+
+  .ca-booking__grid--card .ca-book__form,
+  .ca-booking__grid--card .ca-book__picked,
+  .ca-booking__grid--card .ca-book__notice {
+    max-width: 640px;
+  }
+
+  .ca-booking__grid--card .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-booking__grid--card {
+      grid-template-rows: none;
+    }
+
+    .ca-booking__grid--card .ca-booking__centered-head {
+      padding: 32px 20px 28px;
+    }
+
+    .ca-booking__grid--card .ca-book__body {
+      padding: 28px 20px 32px;
+    }
+
+    .ca-booking__grid--card .ca-booking__centered-heading {
+      font-size: var(--ca-fs-36);
+    }
+  }
+
+  /* ---- Loading skeleton (2026-12-16) ------------------------------------ */
+  .ca-book__sk {
+    display: block;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #ececec 0%, #f6f6f6 45%, #ececec 90%);
+    background-size: 200% 100%;
+    animation: ca-book-shimmer 1.3s ease-in-out infinite;
+  }
+
+  .ca-book__sk--day {
+    width: 80px;
+    height: 92px;
+  }
+
+  .ca-book__sk--time {
+    height: 52px;
+    border-radius: 100px;
+  }
+
+  .ca-book__sk--label {
+    width: 180px;
+    height: 16px;
+    margin-block: 8px -6px;
+    border-radius: 8px;
+  }
+
+  /* Desktop: two rows of time placeholders. */
+  .ca-book [aria-busy] .ca-book__times > li:nth-child(n + 15) {
+    display: none;
+  }
+
+  @keyframes ca-book-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-book__sk {
+      animation: none;
+      background: #ececec;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-book .ca-book__days--sk {
+      overflow: hidden;
+    }
+
+    /* Two rows of three on phones. */
+    .ca-book [aria-busy] .ca-book__times > li:nth-child(n + 7) {
+      display: none;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -726,6 +1667,9 @@
     }
   }
 
+  // The booking module (assets/ca-book.js) shows it after its own booking.
+  window.caBookingShowBooked = caBookingShowBooked;
+
   // Calendly announces a booking from its iframe. Only the section that holds
   // that iframe answers, and only when the setting is on.
   window.addEventListener('message', (e) => {
@@ -742,6 +1686,39 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preview, { once: true });
     else preview();
   }
+
+  // On a page with a booking section the header's floating pill and the phone sticky both go to
+  // it (Danny, 2026-12-16), and both step aside while it is on screen.
+  (function () {
+    const section = document.getElementById('book-a-call');
+    if (!section || !('IntersectionObserver' in window)) return;
+    document.querySelectorAll('[data-ca-header-float]').forEach((a) => a.setAttribute('href', '#book-a-call'));
+    const sticky = section.parentElement && section.parentElement.querySelector('[data-ca-booking-sticky]');
+    const hero = document.querySelector('#MainContent > .shopify-section:first-child');
+    let heroGone = !hero;
+    let onScreen = false;
+    const update = () => {
+      document.body.toggleAttribute('data-ca-booking-onscreen', onScreen);
+      if (!sticky) return;
+      if (heroGone && !onScreen) sticky.setAttribute('data-visible', '');
+      else sticky.removeAttribute('data-visible');
+    };
+    if (sticky) {
+      sticky.hidden = false;
+      sticky.setAttribute('data-active', '');
+    }
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      update();
+    }, { threshold: 0.15 }).observe(section);
+    if (hero && hero !== section.closest('.shopify-section')) {
+      new IntersectionObserver((entries) => {
+        const e = entries[entries.length - 1];
+        heroGone = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
+        update();
+      }, { threshold: 0 }).observe(hero);
+    }
+  })();
 {% endjavascript %}
 
 {% schema %}
@@ -779,7 +1756,48 @@
     },
     {
       "type": "header",
-      "content": "Calendly"
+      "content": "Booking"
+    },
+    {
+      "type": "select",
+      "id": "booking_mode",
+      "label": "Booking",
+      "options": [
+        { "value": "module", "label": "Our booking module" },
+        { "value": "calendly", "label": "Calendly embed" }
+      ],
+      "default": "module",
+      "info": "Our module shows open times, asks the contact form's questions and books through Calendly's API. Calendly embed shows Calendly's own widget, as before."
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "card", "label": "Card: dark header over the calendar" },
+        { "value": "panel", "label": "Panel: what to expect beside it" },
+        { "value": "centered", "label": "Centered: one wide card" },
+        { "value": "montage", "label": "Photo montage (before 2026-12-16)" }
+      ],
+      "default": "card",
+      "info": "The Calendly embed always uses the photo montage."
+    },
+    { "type": "text", "id": "book_eyebrow", "label": "Eyebrow", "default": "Book a call" },
+    { "type": "text", "id": "book_heading", "label": "Heading", "default": "Thirty minutes with a senior strategist." },
+    { "type": "text", "id": "expect_1", "label": "What to expect, line 1 (panel)", "default": "On Google Meet." },
+    { "type": "text", "id": "expect_2", "label": "What to expect, line 2 (panel)", "default": "We learn about your store." },
+    { "type": "text", "id": "expect_3", "label": "What to expect, line 3 (panel)", "default": "We'll tell you straight if we're the right fit." },
+    { "type": "text", "id": "centered_line", "label": "What to expect (card and centered)", "default": "On Google Meet, we learn about your store and tell you plainly if we're the right fit." },
+    { "type": "text", "id": "module_title", "label": "Calendar heading", "default": "Choose a time" },
+    { "type": "image_picker", "id": "panel_photo", "label": "Photo (panel, optional)", "info": "A single portrait. Leave empty when there is none." },
+    { "type": "text", "id": "panel_photo_alt", "label": "Photo alt text", "default": "A senior strategist at Conspire" },
+    { "type": "text", "id": "sticky_label", "label": "Phone sticky button", "default": "Book a call", "info": "On phones, a button that scrolls to this section once the page's first section is out of view. Empty: none." },
+    {
+      "type": "text",
+      "id": "api_base",
+      "label": "Brain address",
+      "default": "https://projects.conspireagency.com",
+      "info": "Where the booking module reads open times and books."
     },
     {
       "type": "text",
@@ -821,7 +1839,7 @@
       "id": "booked_text",
       "label": "Text",
       "info": "One short paragraph per line of the list.",
-      "default": "<p>The call is for us to learn about your business. Daniel, our founder, and Jack, our lead PM, will be on it.</p><p>Calendly has sent the invite. Forward it to anyone who should join.</p><p>If it's a fit, a proposal follows the call, scoped line by line.</p><p>Nothing to prepare. If you'd like to read ahead, <a href=\"/pages/pricing\">our pricing</a> is public, and so is <a href=\"/blogs/work\">work for brands like yours</a>.</p>"
+      "default": "<p>The call is for us to learn about your business. A senior strategist will be on it.</p><p>Calendly has sent the invite. Forward it to anyone who should join.</p><p>If it's a fit, a proposal follows the call, scoped line by line.</p><p>Nothing to prepare. If you'd like to read ahead, <a href=\"/pages/pricing\">our pricing</a> is public, and so is <a href=\"/blogs/work\">work for brands like yours</a>.</p>"
     },
     { "type": "text", "id": "booked_video_id", "label": "Video (YouTube ID)", "info": "Optional. Leave empty for no video.", "default": "iarfNgaclWQ" },
     { "type": "text", "id": "booked_video_title", "label": "Video title", "default": "How a Conspire Build runs" },
