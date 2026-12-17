@@ -282,9 +282,9 @@ class CaStoreReview extends HTMLElement {
         'li',
         { class: 'ca-sr__area' },
         h('span', { class: 'ca-sr__area-name', text: a.label }),
-        h('span', { class: 'ca-sr__area-score', text: a.score === null ? 'Not measured' : String(a.score) }),
+        h('span', { class: 'ca-sr__area-score', text: a.score === null ? (a.thin ? 'One check' : 'Not measured') : String(a.score) }),
         h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: 'ca-sr__fill', style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
-        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.score === null ? '' : 'Nothing found.' }),
+        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.score === null && !a.thin ? '' : 'Nothing found.' }),
       );
     return h(
       'section',
@@ -393,7 +393,7 @@ class CaStoreReview extends HTMLElement {
         h('p', { class: 'ca-sr__text', text: f.why }),
         h('p', { class: 'ca-sr__text', text: f.change }),
         h('ul', { class: 'ca-sr__evidence' }, f.evidence.map((e) => h('li', {}, safe(e.url) ? h('a', { href: e.url, target: '_blank', rel: 'noopener noreferrer', text: e.page }) : e.page, h('span', { text: e.text })))),
-        f.seen && f.seen.shot ? this.picture(f.seen.shot, f.seen.box, f.seen.hidden ? 'Scrolled to where it sits, with any pop-up or cookie bar hidden so it shows' : null) : null,
+        f.seen && f.seen.shot ? this.picture(f.seen.shot, f.seen.box, f.seen.how === 'cleared' ? 'With the pop-up hidden so the page under it shows' : f.seen.hidden ? 'Scrolled to where it sits, with any pop-up or cookie bar hidden so it shows' : null) : null,
       ),
     );
   }
