@@ -2,7 +2,7 @@
   ca-mega-services.liquid — Services mega menu (ported from the live site's
   header-nav-services-mega, restyled to the Conspire v2.0 art direction).
 
-  Three columns: the two primary services, the specialty links, and a featured
+  Three columns: the primary services (two, and an optional third), the specialty links, and a featured
   case. Hovering a specialty that has featured content swaps the featured
   column; the swap resets when the menu closes (see ca-header.js).
 
@@ -36,6 +36,20 @@
           <span class="ca-mega__desc">{{ block.settings.s1_desc | default: 'Conversion-focused builds and migrations with clear scope, timeline, and pricing.' }}</span>
         </a>
       </li>
+      {%- comment -%} A third service (2026-12-17: AI Enablement moved here from the top nav). {%- endcomment -%}
+      {%- if block.settings.s3_title != blank -%}
+        <li>
+          <a class="ca-mega__service" href="{{ block.settings.s3_url | default: '/pages/ai' }}">
+            <span class="ca-mega__service-row">
+              <span class="ca-mega__title">{{ block.settings.s3_title }}</span>
+              {%- render 'ca-icon', name: 'arrow-up-right', size: 22, class: 'ca-mega__arrow' -%}
+            </span>
+            {%- if block.settings.s3_desc != blank -%}
+              <span class="ca-mega__desc">{{ block.settings.s3_desc }}</span>
+            {%- endif -%}
+          </a>
+        </li>
+      {%- endif -%}
     </ul>
   </div>
 

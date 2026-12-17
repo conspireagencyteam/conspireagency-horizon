@@ -303,11 +303,12 @@
 
 {%- if section.settings.sticky_label != blank and section.settings.booking_mode != 'calendly' -%}
   {%- comment -%}
-    Phones (Danny, 2026-12-16): a sticky "Book a call" that scrolls to this section, shown once the
-    page's first section is out of view and hidden while the booking section is on screen. Only
-    the first booking section on a page runs it (the script below).
+    Phones (Danny, 2026-12-16): a sticky button shown once the page's first section is out of view
+    and hidden while the booking section is on screen. Since 2026-12-17 it reads "Get in touch" and
+    goes to the contact page (the form and the calendar), like the header's floating pill; it is
+    not shown on the contact page itself. Only the first booking section on a page runs it.
   {%- endcomment -%}
-  <a class="ca-booking__sticky" href="#book-a-call" data-ca-booking-sticky hidden>{{ section.settings.sticky_label }}</a>
+  <a class="ca-booking__sticky" href="/pages/contact" data-ca-booking-sticky hidden>{{ section.settings.sticky_label }}</a>
 {%- endif -%}
 
 {% stylesheet %}
@@ -1319,6 +1320,32 @@
     color: rgb(13 17 13 / 0.7);
   }
 
+  /* Times in two rows, morning and afternoon (Danny, 2026-12-17), each with a small label. */
+  .ca-book__period + .ca-book__period {
+    margin-block-start: 6px;
+  }
+
+  .ca-book__period-label {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(13 17 13 / 0.55);
+  }
+
+  /* "Prefer to write?": the contact form, for anyone who would rather not book. */
+  .ca-book__write {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    color: rgb(13 17 13 / 0.7);
+  }
+
+  .ca-book__write a {
+    color: #0d110d;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .ca-book .ca-book__times {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -1687,13 +1714,13 @@
     else preview();
   }
 
-  // On a page with a booking section the header's floating pill and the phone sticky both go to
-  // it (Danny, 2026-12-16), and both step aside while it is on screen.
+  // The header's floating pill and the phone sticky go to the contact page (Danny, 2026-12-17;
+  // they went to this section from 2026-12-16), and both step aside while it is on screen.
   (function () {
     const section = document.getElementById('book-a-call');
     if (!section || !('IntersectionObserver' in window)) return;
-    document.querySelectorAll('[data-ca-header-float]').forEach((a) => a.setAttribute('href', '#book-a-call'));
-    const sticky = section.parentElement && section.parentElement.querySelector('[data-ca-booking-sticky]');
+    const onContact = /^\/pages\/contact\/?$/.test(window.location.pathname);
+    const sticky = !onContact && section.parentElement && section.parentElement.querySelector('[data-ca-booking-sticky]');
     const hero = document.querySelector('#MainContent > .shopify-section:first-child');
     let heroGone = !hero;
     let onScreen = false;
@@ -1791,7 +1818,7 @@
     { "type": "text", "id": "module_title", "label": "Calendar heading", "default": "Choose a time" },
     { "type": "image_picker", "id": "panel_photo", "label": "Photo (panel, optional)", "info": "A single portrait. Leave empty when there is none." },
     { "type": "text", "id": "panel_photo_alt", "label": "Photo alt text", "default": "A senior strategist at Conspire" },
-    { "type": "text", "id": "sticky_label", "label": "Phone sticky button", "default": "Book a call", "info": "On phones, a button that scrolls to this section once the page's first section is out of view. Empty: none." },
+    { "type": "text", "id": "sticky_label", "label": "Phone sticky button", "default": "Get in touch", "info": "On phones, a button to the contact page once the page's first section is out of view (not on the contact page). Empty: none." },
     {
       "type": "text",
       "id": "api_base",

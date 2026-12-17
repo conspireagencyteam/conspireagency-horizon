@@ -66,7 +66,7 @@
     </div>
 
     <div class="ca-contact__grid">
-      <div class="ca-contact__form">
+      <div class="ca-contact__form" id="send-a-message">
         {%- if section.settings.bar_caption != blank -%}
           <p class="ca-eyebrow ca-contact__bar">{{ section.settings.bar_caption }}</p>
         {%- endif -%}
@@ -350,6 +350,8 @@
 
   .ca-contact__form {
     grid-column: 1 / span 7;
+    /* "Send us a message" in the booking card links here; clear the sticky header. */
+    scroll-margin-block-start: 100px;
   }
 
   .ca-contact__bar {

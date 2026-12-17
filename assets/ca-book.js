@@ -226,16 +226,26 @@
           (i === 0 ? '<span class="ca-book__soonest">Soonest</span>' : '') + '</button></li>';
       }).join('') + (more ? '<li><button type="button" class="ca-book__day ca-book__day--more" data-act="more">More dates</button></li>' : '');
       var day = days.filter(function (x) { return x.key === s.day; })[0];
-      var times = day.slots.map(function (iso) {
+      // Morning and afternoon on their own rows (Danny, 2026-12-17), by the hour in the visitor's zone.
+      var pill = function (iso) {
         var on = iso === s.slot;
         return '<li><button type="button" class="ca-book__time' + (on ? ' is-on' : '') + '" data-slot="' + esc(iso) + '" aria-pressed="' + on + '">' + esc(fmt(iso, tz, { hour: 'numeric', minute: '2-digit' })) + '</button></li>';
+      };
+      var hourOf = function (iso) { var h = Number(fmt(iso, tz, { hour: 'numeric', hourCycle: 'h23' })); return isNaN(h) ? new Date(iso).getHours() : h % 24; };
+      var periods = [['Morning', day.slots.filter(function (iso) { return hourOf(iso) < 12; })], ['Afternoon', day.slots.filter(function (iso) { return hourOf(iso) >= 12; })]];
+      var times = periods.filter(function (p) { return p[1].length; }).map(function (p) {
+        return '<div class="ca-book__period"><p class="ca-book__period-label">' + p[0] + '</p>' +
+          '<ul class="ca-book__times" aria-label="' + p[0] + ' times">' + p[1].map(pill).join('') + '</ul></div>';
       }).join('');
+      var onContact = /^\/pages\/contact\/?$/.test(window.location.pathname);
+      var write = '<p class="ca-book__write">Prefer to write? <a href="' + (onContact ? '#send-a-message' : '/pages/contact') + '">Send us a message</a> instead.</p>';
       var chosen = s.slot && day.slots.indexOf(s.slot) !== -1;
       return this.header(title, 'Times are in ' + esc(zoneLabel(tz)) + '.') + this.notice() +
         '<ul class="ca-book__days" aria-label="Days with open times">' + chips + '</ul>' +
         '<p class="ca-book__times-label">' + esc(fmt(day.slots[0], tz, { weekday: 'long', month: 'long', day: 'numeric' })) + '</p>' +
-        '<ul class="ca-book__times" aria-label="Open times">' + times + '</ul>' +
-        (chosen ? '<button type="button" class="ca-book__go" data-act="go">Continue with ' + esc(fmt(s.slot, tz, { weekday: 'short', month: 'short', day: 'numeric' })) + ', ' + esc(fmt(s.slot, tz, { hour: 'numeric', minute: '2-digit' })) + '</button>' : '');
+        times +
+        (chosen ? '<button type="button" class="ca-book__go" data-act="go">Continue with ' + esc(fmt(s.slot, tz, { weekday: 'short', month: 'short', day: 'numeric' })) + ', ' + esc(fmt(s.slot, tz, { hour: 'numeric', minute: '2-digit' })) + '</button>' : '') +
+        write;
     }
 
     timeStep() {
