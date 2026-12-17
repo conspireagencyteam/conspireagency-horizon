@@ -1,11 +1,29 @@
 {
   "sections": {
+    "tool": {
+      "type": "ca-migration-tool",
+      "settings": {
+        "heading": "Shopify Migration Services",
+        "text": "<p>We move stores from WooCommerce and WordPress, BigCommerce, Magento and Squarespace to Shopify and Shopify Plus with no data loss and no SEO loss. Close to a hundred migrations completed since 2011, each one rebuilt to run faster, look better and sell more.</p>",
+        "tool_heading": "See your move before you make it.",
+        "tool_text": "Enter your store address to see what each part becomes on Shopify, how long it takes and what to watch for.",
+        "field_label": "Your store",
+        "button_label": "Show me the move",
+        "help": "It takes a few seconds. We only read what any visitor can see.",
+        "book_link": "#book-a-call",
+        "api_base": "https://projects.conspireagency.com",
+        "background_color": "#f2f2f2",
+        "text_color": "",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
     "intro": {
       "type": "ca-brands-marquee",
       "settings": {
-        "heading": "Shopify Migration Services",
-        "body": "<p>We move stores from WooCommerce and WordPress, BigCommerce, Magento and Squarespace to Shopify and Shopify Plus with no data loss and no SEO loss. Close to a hundred migrations completed since 2011, each one rebuilt to run faster, look better and sell more.</p>",
-        "button_label": "Book a Strategy Call",
+        "heading": "",
+        "body": "",
+        "button_label": "",
         "button_link": "#book-a-call",
         "style_class": "button",
         "custom_button_background": "{{ settings.color_palette.foreground }}",
@@ -28,7 +46,7 @@
         "card_radius": 0,
         "allow_transparent_header": false,
         "transparent_header_text_color": "#0d110d",
-        "padding-block-start": 80,
+        "padding-block-start": 0,
         "padding-block-end": 40
       }
     },
@@ -103,7 +121,7 @@
         "eyebrow": "Moving from WordPress to Shopify",
         "heading": "<strong>WooCommerce / WordPress to Shopify</strong>",
         "text": "<p>WooCommerce might have been a great way to start, but it costs more than you think. Plugins fight with each other, updates break the site, and security, backups and hosting all fall on you. You end up spending more time fixing the store than growing the business, and support usually blames the next plugin in line.</p><p>Shopify removes the maintenance entirely. No servers, backups or plugin patches: hosting and security updates are handled for you with 99.9% uptime. Shopify's checkout converts over 17% higher than WooCommerce on its own, and Shop Pay autofills address and payment details for returning customers.</p><p>Moving from WordPress to Shopify means untangling years of plugin data: product attributes and variations, customer accounts, order history and the blog content that earns your organic traffic. We map all of it, keep your URL structure intact with redirects, and rebuild the front end on a modern Shopify theme. See how we did it for <a href=\"/blogs/work/natures-answer-woocommerce-migration-to-shopify-plus-website\">Nature's Answer</a>, a WooCommerce migration to Shopify Plus.</p>",
-        "button_label": "Book a Strategy Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button-secondary",
         "items_label": "What we handle",
@@ -121,7 +139,7 @@
         "eyebrow": "Moving from BigCommerce to Shopify",
         "heading": "<strong>BigCommerce to Shopify</strong>",
         "text": "<p>BigCommerce only looks good on paper. Most merchants outgrow it: the app ecosystem is shallow, the admin feels clunky, meaningful theme changes need custom code and workarounds, and point of sale has to go through a third-party connector that leads to inventory and reporting problems. Fewer developers work on BigCommerce, which means limited support, higher costs and slower timelines.</p><p>Shopify gives you the tools BigCommerce doesn't: over 8,000 trusted apps, a clean admin your team can use without support, a flexible theme system with drag-and-drop page building, an optimized checkout by default and unified commerce across DTC, POS, B2B wholesale and marketplaces.</p><p>BigCommerce stores usually carry years of options, customer groups and pricing rules. We translate those into Shopify's variant, customer segment and B2B models, map every URL and 301-redirect it, and migrate analytics and pixels so tracking never breaks. Clients see organic traffic preserved or improved, higher checkout conversion and up to 80% faster site speed.</p>",
-        "button_label": "Book a Strategy Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button-secondary",
         "items_label": "What we handle",
@@ -138,8 +156,8 @@
         "anchor_id": "magento",
         "eyebrow": "Moving from Magento to Shopify",
         "heading": "<strong>Magento to Shopify</strong>",
-        "text": "<p>Magento is powerful, but it costs time, money and growth. Every change needs a developer, so updating a homepage means logging tickets and waiting days. Upgrades break extensions, security patches stack up, and Magento-certified agencies charge a premium for even simple tasks. Non-technical teams end up blocked and the site is heavy and server-dependent, so you are always fighting for speed.</p><p>Shopify gives you speed, simplicity and built-in growth tools. It is fully hosted and secure by default, so you never think about infrastructure again. Apps replace expensive custom builds for subscriptions, bundles, B2B and loyalty, and Shopify Plus handles the complexity Magento brands need: B2B pricing, custom workflows, international storefronts and headless builds.</p><p>Magento migrations are the most involved we do: large catalogs with configurable products, multi-store and multi-currency setups, custom attributes and ERP integrations. We rebuild the data model on Shopify Plus, replace extensions with native features or apps, and keep SEO rankings fully preserved. Most projects are live within four weeks, and clients report up to an 80% drop in internal dev requests and up to 2x faster product and collection pages.</p>",
-        "button_label": "Book a Strategy Call",
+        "text": "<p>Magento is powerful, but it costs time, money and growth. Every change needs a developer, so updating a homepage means logging tickets and waiting days. Upgrades break extensions, security patches stack up, and Magento-certified agencies charge a premium for even simple tasks. Non-technical teams end up blocked and the site is heavy and server-dependent, so you are always fighting for speed.</p><p>Shopify gives you speed, simplicity and built-in growth tools. It is fully hosted and secure by default, so you never think about infrastructure again. Apps replace expensive custom builds for subscriptions, bundles, B2B and loyalty, and Shopify Plus handles the complexity Magento brands need: B2B pricing, custom workflows, international storefronts and headless builds.</p><p>Magento migrations are the most involved we do: large catalogs with configurable products, multi-store and multi-currency setups, custom attributes and ERP integrations. We rebuild the data model on Shopify Plus, replace extensions with native features or apps, and keep SEO rankings fully preserved. Most projects are live in six to twelve weeks, and clients report up to an 80% drop in internal dev requests and up to 2x faster product and collection pages.</p>",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button-secondary",
         "items_label": "What we handle",
@@ -156,8 +174,8 @@
         "anchor_id": "squarespace",
         "eyebrow": "Moving from Squarespace to Shopify",
         "heading": "<strong>Squarespace to Shopify</strong>",
-        "text": "<p>Squarespace is a great website builder, but it was never built to be a store. Growing brands hit its limits quickly: basic inventory and discount tools, a checkout you can't optimize, few integrations and no path to wholesale, POS or marketplaces.</p><p>Shopify gives you fast-loading themes, one of the highest-converting checkouts in ecommerce and an app ecosystem that grows with the business. Your team keeps the easy, visual editing experience they are used to, with a platform built for selling underneath it.</p><p>Squarespace migrations are the quickest we do, often turned around in about a week. We export your products, customers and content, rebuild your pages on a modern Shopify theme, redirect every old URL and verify the whole store before launch, with a senior strategist guiding you through the Shopify platform.</p>",
-        "button_label": "Book a Strategy Call",
+        "text": "<p>Squarespace is a great website builder, but it was never built to be a store. Growing brands hit its limits quickly: basic inventory and discount tools, a checkout you can't optimize, few integrations and no path to wholesale, POS or marketplaces.</p><p>Shopify gives you fast-loading themes, one of the highest-converting checkouts in ecommerce and an app ecosystem that grows with the business. Your team keeps the easy, visual editing experience they are used to, with a platform built for selling underneath it.</p><p>Squarespace migrations are the quickest we do, usually at the short end of six to twelve weeks. We export your products, customers and content, rebuild your pages on a modern Shopify theme, redirect every old URL and verify the whole store before launch, with a senior strategist guiding you through the Shopify platform.</p>",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button-secondary",
         "items_label": "What we handle",
@@ -195,7 +213,7 @@
           "type": "item",
           "settings": {
             "question": "How long does a Shopify migration take?",
-            "answer": "<p>It depends on the platform and the size of the catalog. Squarespace migrations are often turned around in about a week, WooCommerce and BigCommerce stores typically take a few weeks, and most Magento projects are live within four weeks. A full redesign alongside the migration follows our standard build timeline.</p>"
+            "answer": "<p>Most moves take six to twelve weeks, including design. Timing depends mainly on how many pages we design from scratch. The data moves quickly. Getting access to your current store, domain and payment processor usually takes the longest, so we ask for access first.</p>"
           }
         },
         "item_2": {
@@ -440,6 +458,7 @@
     }
   },
   "order": [
+    "tool",
     "intro",
     "included",
     "woocommerce",
