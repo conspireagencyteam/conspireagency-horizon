@@ -71,6 +71,17 @@ class CaMigrationTool extends HTMLElement {
     this.statusEl = this.querySelector('[data-status]');
     this.answers = {};
     this.back = this.querySelector('[data-back]');
+    // The whole bar is the field: a click on the globe or on https:// starts typing too.
+    const bar = this.form.querySelector('.ca-mt__bar');
+    const field = this.form.querySelector('input[name="storeUrl"]');
+    bar.addEventListener('click', (e) => {
+      if (!e.target.closest('button')) field.focus();
+    });
+    // The bar already says https://, so a pasted address loses its own.
+    field.addEventListener('input', () => {
+      const bare = field.value.replace(/^\s*https?:\/\//i, '');
+      if (bare !== field.value) field.value = bare;
+    });
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.start();
