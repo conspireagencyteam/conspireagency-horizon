@@ -30,6 +30,10 @@
 {%- endcomment -%}
 
 {%- liquid
+  assign layout = section.settings.layout | default: 'panel'
+  if section.settings.booking_mode == 'calendly'
+    assign layout = 'montage'
+  endif
   assign photos = section.blocks
   assign photo_count = photos.size
   assign montage_bg = section.settings.montage_background | default: '#0d110d'
@@ -98,7 +102,7 @@
     section_id: section.id
   %}
   <div class="ca-inner">
-    {%- if section.settings.heading != blank or section.settings.eyebrow != blank -%}
+    {%- if layout == 'montage' and section.settings.heading != blank or layout == 'montage' and section.settings.eyebrow != blank -%}
       <div class="ca-booking__head">
         {%- if section.settings.heading != blank -%}
           <h2 class="ca-booking__heading">{{ section.settings.heading }}</h2>
@@ -109,7 +113,33 @@
       </div>
     {%- endif -%}
 
-    <div class="ca-booking__grid">
+    <div class="ca-booking__grid ca-booking__grid--{{ layout }}">
+      {%- if layout == 'panel' -%}
+      {%- comment -%}
+        LEFT (layout "panel", 2026-12-16): a calm near-black panel in the testimonial block's look,
+        saying what the call is. Danny: the montage and its Contact Us button made the section hard
+        to read as a booking section.
+      {%- endcomment -%}
+      <div class="ca-booking__panel">
+        {%- if section.settings.panel_photo != blank -%}
+          <div class="ca-booking__panel-photo">
+            {{ section.settings.panel_photo | image_url: width: 240 | image_tag: width: 120, height: 120, loading: 'lazy', alt: section.settings.panel_photo_alt | default: 'Daniel James Andrade, founder of Conspire' }}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.book_eyebrow != blank -%}
+          <p class="ca-eyebrow ca-booking__panel-eyebrow">{{ section.settings.book_eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.book_heading != blank -%}
+          <h2 class="ca-booking__panel-heading">{{ section.settings.book_heading }}</h2>
+        {%- endif -%}
+        <ul class="ca-booking__expect">
+          {%- for i in (1..3) -%}
+            {%- capture key -%}expect_{{ i }}{%- endcapture -%}
+            {%- if section.settings[key] != blank -%}<li>{{ section.settings[key] }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      {%- elsif layout == 'montage' -%}
       {%- comment -%} LEFT — top-down spiral-staircase photo montage {%- endcomment -%}
       <div class="ca-booking__montage" style="--ca-montage-bg: {{ montage_bg }};">
         {%- if photo_count > 0 -%}
@@ -200,6 +230,8 @@
         {%- endif -%}
       </div>
 
+      {%- endif -%}
+
       {%- comment -%}
         RIGHT: our own booking module (assets/ca-book.js; the brain books through Calendly's API),
         or, with "Booking" set to Calendly embed, Calendly's own inline widget as before. The module
@@ -227,7 +259,21 @@
       </div>
       {%- else -%}
       <div class="ca-booking__calendar ca-booking__calendar--module" style="--ca-booking-h: {{ section.settings.calendly_height | default: 700 }}px;">
+        {%- if layout == 'centered' -%}
+          <div class="ca-booking__centered-head">
+            {%- if section.settings.book_eyebrow != blank -%}
+              <p class="ca-eyebrow ca-booking__panel-eyebrow">{{ section.settings.book_eyebrow }}</p>
+            {%- endif -%}
+            {%- if section.settings.book_heading != blank -%}
+              <h2 class="ca-booking__centered-heading">{{ section.settings.book_heading }}</h2>
+            {%- endif -%}
+            {%- if section.settings.centered_line != blank -%}
+              <p class="ca-booking__centered-line">{{ section.settings.centered_line }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
         <ca-book
+          data-title="{% unless layout == 'montage' %}{{ section.settings.module_title | escape }}{% endunless %}"
           class="ca-book"
           data-api="{{ section.settings.api_base | default: 'https://projects.conspireagency.com' | escape }}"
           data-event="{{ section.settings.calendly_url | escape }}"
@@ -661,9 +707,14 @@
     line-height: 1.4;
   }
 
-  .ca-book__form {
-    grid-template-columns: 1fr;
+  /* ca-custom.css loads after section styles and sets .ca-form to two columns. */
+  .ca-book .ca-book__form {
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+
+  .ca-book .ca-book__form > * {
+    grid-column: 1 / -1;
   }
 
   .ca-book__choice {
@@ -946,6 +997,216 @@
       backdrop-filter: none;
     }
   }
+
+  /* ---- Layouts "panel" and "centered" (2026-12-16) ---------------------- */
+  .ca-booking__grid--panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  }
+
+  .ca-booking__panel {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    padding: 56px;
+    border-radius: var(--ca-radius, 0);
+    background-color: #0d110d;
+    color: #fff;
+    min-height: var(--ca-booking-h, 560px);
+  }
+
+  .ca-booking__panel .ca-booking__panel-heading {
+    color: #fff;
+  }
+
+  .ca-booking__centered-heading {
+    color: #0d110d;
+  }
+
+  .ca-booking__panel-photo img {
+    display: block;
+    width: 96px;
+    height: 96px;
+    border-radius: 100px;
+    object-fit: cover;
+  }
+
+  .ca-booking__panel-eyebrow {
+    margin: 0;
+  }
+
+  .ca-booking__panel .ca-booking__panel-eyebrow {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .ca-booking__panel-heading,
+  .ca-booking__centered-heading {
+    margin: 0;
+    font-size: var(--ca-fs-48);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    max-width: 14ch;
+  }
+
+  .ca-booking__expect {
+    display: grid;
+    gap: 0;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 30em;
+  }
+
+  .ca-booking__expect li {
+    padding: 14px 0;
+    border-block-start: 1px solid rgb(255 255 255 / 0.16);
+    font-size: var(--ca-fs-18);
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .ca-booking__grid--panel .ca-book__body {
+    padding: 48px 40px;
+    gap: 24px;
+  }
+
+  .ca-booking__grid--panel .ca-book__title {
+    font-size: var(--ca-fs-32);
+  }
+
+  .ca-booking__grid--panel .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ca-booking__grid--centered {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+
+  .ca-booking__grid--centered .ca-booking__calendar {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 56px 56px 24px;
+  }
+
+  .ca-booking__centered-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding-block-end: 12px;
+    text-align: center;
+  }
+
+  .ca-booking__centered-head .ca-booking__panel-eyebrow {
+    color: rgb(13 17 13 / 0.6);
+  }
+
+  .ca-booking__centered-heading {
+    max-width: none;
+  }
+
+  .ca-booking__centered-line {
+    margin: 0;
+    max-width: 40em;
+    font-size: var(--ca-fs-18);
+    line-height: 1.5;
+    color: rgb(13 17 13 / 0.7);
+  }
+
+  .ca-booking__grid--centered .ca-book__body {
+    padding: 32px 0 24px;
+  }
+
+  .ca-booking__grid--centered .ca-book__days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .ca-booking__grid--centered .ca-book__times {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .ca-booking__grid--centered .ca-book__form,
+  .ca-booking__grid--centered .ca-book__picked,
+  .ca-booking__grid--centered .ca-book__notice {
+    max-width: 640px;
+  }
+
+  .ca-booking__grid--centered .ca-booking__booked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ca-booking__grid--panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ca-booking__grid--panel .ca-booking__panel {
+      grid-row: 1;
+      min-height: 0;
+      padding: 40px 28px;
+    }
+
+    .ca-booking__grid--panel .ca-booking__calendar {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .ca-booking__grid--panel .ca-booking__booked {
+      grid-row: 3;
+    }
+
+    .ca-booking__grid--centered .ca-book__days {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-booking__grid--panel,
+    .ca-booking__grid--centered {
+      grid-template-rows: none;
+    }
+
+    .ca-booking__grid--panel .ca-book__body {
+      padding: 28px 20px;
+    }
+
+    .ca-booking__grid--centered .ca-booking__calendar {
+      padding: 36px 20px 8px;
+    }
+
+    .ca-booking__panel-heading,
+    .ca-booking__centered-heading {
+      font-size: var(--ca-fs-36);
+    }
+
+    /* Phones: the panel stays short so the calendar is on the first screen or close to it. */
+    .ca-booking__grid--panel .ca-booking__panel {
+      gap: 12px;
+      padding: 28px 20px;
+    }
+
+    .ca-booking__expect {
+      margin-block-start: 4px;
+    }
+
+    .ca-booking__expect li {
+      padding: 8px 0;
+      font-size: 1rem;
+    }
+
+    .ca-booking__grid--panel {
+      gap: 12px;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -1093,6 +1354,27 @@
       "default": "module",
       "info": "Our module shows open times, asks the contact form's questions and books through Calendly's API. Calendly embed shows Calendly's own widget, as before."
     },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "panel", "label": "Panel: what to expect beside the calendar" },
+        { "value": "centered", "label": "Centered: one wide card" },
+        { "value": "montage", "label": "Photo montage (before 2026-12-16)" }
+      ],
+      "default": "panel",
+      "info": "The Calendly embed always uses the photo montage."
+    },
+    { "type": "text", "id": "book_eyebrow", "label": "Eyebrow", "default": "Book a call" },
+    { "type": "text", "id": "book_heading", "label": "Heading", "default": "Thirty minutes with the founder." },
+    { "type": "text", "id": "expect_1", "label": "What to expect, line 1 (panel)", "default": "30 minutes on Google Meet." },
+    { "type": "text", "id": "expect_2", "label": "What to expect, line 2 (panel)", "default": "You talk with Daniel, the founder." },
+    { "type": "text", "id": "expect_3", "label": "What to expect, line 3 (panel)", "default": "We get to know your store and tell you plainly whether we're the right fit." },
+    { "type": "text", "id": "centered_line", "label": "What to expect (centered)", "default": "A 30-minute Google Meet with Daniel, the founder. We learn about your store and tell you plainly whether we're the right fit." },
+    { "type": "text", "id": "module_title", "label": "Calendar heading", "default": "Choose a day" },
+    { "type": "image_picker", "id": "panel_photo", "label": "Founder photo (panel, optional)", "info": "A single portrait of Daniel. Leave empty when there is none." },
+    { "type": "text", "id": "panel_photo_alt", "label": "Founder photo alt text", "default": "Daniel James Andrade, founder of Conspire" },
     {
       "type": "text",
       "id": "api_base",

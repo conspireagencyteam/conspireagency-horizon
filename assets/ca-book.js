@@ -172,7 +172,7 @@
     dayStep() {
       var days = this.days();
       var d = this.data;
-      var title = 'Book a ' + (d.duration || 30) + '-minute call';
+      var title = this.dataset.title || 'Book a ' + (d.duration || 30) + '-minute call';
       if (!days.length) {
         return this.header(title) + '<p class="ca-book__muted">There are no open times in the next four weeks. Email <a href="mailto:hello@conspireagency.com">hello@conspireagency.com</a> and we will find one.</p>';
       }
