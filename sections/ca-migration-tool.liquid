@@ -26,19 +26,12 @@
     section_id: section.id
   %}
   <div class="ca-inner">
-    <div class="ca-mt__intro">
-      {%- if section.settings.heading != blank -%}<h1 class="ca-mt__h1">{{ section.settings.heading }}</h1>{%- endif -%}
-      {%- if section.settings.text != blank -%}<div class="ca-mt__body">{{ section.settings.text }}</div>{%- endif -%}
-    </div>
-
     <ca-migration-tool class="ca-mt__tool" data-api="{{ api_base | escape }}" data-book="{{ section.settings.book_link | default: '#book-a-call' | escape }}">
-      <form class="ca-mt__start ca-form" data-start novalidate>
-        <div class="ca-mt__start-copy">
-          {%- if section.settings.tool_heading != blank -%}<h2 class="ca-mt__title ca-mt__title--lg">{{ section.settings.tool_heading }}</h2>{%- endif -%}
-          {%- if section.settings.tool_text != blank -%}<p class="ca-mt__lede">{{ section.settings.tool_text }}</p>{%- endif -%}
-        </div>
-        <div class="ca-mt__start-field">
-          <label class="ca-field__label" for="{{ input_id }}">{{ section.settings.field_label }}</label>
+      <div class="ca-mt__hero">
+        {%- if section.settings.heading != blank -%}<h1 class="ca-mt__h1">{{ section.settings.heading }}</h1>{%- endif -%}
+        {%- if section.settings.text != blank -%}<div class="ca-mt__body">{{ section.settings.text }}</div>{%- endif -%}
+        <form class="ca-mt__start ca-form" data-start novalidate>
+          <label class="ca-mt__label" for="{{ input_id }}">{{ section.settings.field_label }}</label>
           <div class="ca-mt__row">
             <input
               class="ca-field__input ca-mt__input"
@@ -56,15 +49,18 @@
             <button type="submit" class="ca-button">{{ section.settings.button_label }}</button>
           </div>
           <p class="ca-mt__error" id="{{ input_id }}-error" data-error role="alert" hidden></p>
-          {%- if section.settings.help != blank -%}<p class="ca-mt__help" id="{{ input_id }}-help">{{ section.settings.help }}</p>{%- endif -%}
-        </div>
-        <div class="ca-form__trap" aria-hidden="true">
-          <label for="{{ input_id }}-website">Website</label>
-          <input id="{{ input_id }}-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-      </form>
-      <div class="ca-mt__panel" data-panel hidden></div>
+          <div class="ca-mt__under">
+            {%- if section.settings.help != blank -%}<p class="ca-mt__help" id="{{ input_id }}-help">{{ section.settings.help }}</p>{%- endif -%}
+            <button type="button" class="ca-mt__link" data-back hidden></button>
+          </div>
+          <div class="ca-form__trap" aria-hidden="true">
+            <label for="{{ input_id }}-website">Website</label>
+            <input id="{{ input_id }}-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+        </form>
+      </div>
       <p class="ca-mt__status" role="status" aria-live="polite" data-status></p>
+      <div class="ca-mt__panel" data-panel hidden></div>
       <noscript><p class="ca-mt__help">The plan needs JavaScript. You can also <a href="#book-a-call">book a call</a>.</p></noscript>
     </ca-migration-tool>
   </div>
@@ -77,12 +73,15 @@
     background-color: var(--color-background);
   }
 
-  .ca-mt__intro {
+  .ca-mt__tool {
+    display: block;
+  }
+
+  .ca-mt__hero {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 24px;
+    gap: 56px 24px;
     align-items: end;
-    margin-block-end: 64px;
   }
 
   .ca-mt__h1 {
@@ -107,50 +106,58 @@
     margin: 0;
   }
 
-  .ca-mt__tool {
-    display: block;
-    border: 1px solid var(--ca-hairline-strong);
-    scroll-margin-block-start: calc(var(--ca-header-height, 117px) + 16px);
-  }
-
-  .ca-mt .ca-mt__start[hidden],
-  .ca-mt .ca-mt__panel[hidden] {
-    display: none;
-  }
-
+  /* The address is what the page is for: one line, as large as a statement. */
   .ca-mt .ca-mt__start {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 32px 24px;
-    align-items: end;
-    padding: 40px;
+    display: block;
+    grid-column: 1 / -1;
   }
 
-  .ca-mt__start-copy {
-    grid-column: 1 / span 6;
-  }
-
-  .ca-mt__start-field {
-    grid-column: 7 / -1;
+  .ca-mt__label {
+    display: block;
+    font-size: var(--ca-fs-24);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
   }
 
   .ca-mt__row {
     display: flex;
     gap: 24px;
-    align-items: flex-end;
-    margin-block-start: 10px;
+    align-items: center;
+    margin-block-start: 16px;
+    padding-block-end: 16px;
+    border-block-end: 1px solid rgb(var(--color-foreground-rgb));
   }
 
   .ca-form .ca-mt__input.ca-field__input {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
-    font-size: var(--ca-fs-24);
+    padding: 0;
+    border: 0;
+    font-size: var(--ca-fs-48);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .ca-mt__under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 24px;
+  }
+
+  .ca-mt__panel[hidden],
+  .ca-mt__link[hidden] {
+    display: none;
   }
 
   .ca-mt__panel {
+    margin-block-start: 48px;
     padding: 40px;
+    border: 1px solid var(--ca-hairline-strong);
+    scroll-margin-block-start: calc(var(--ca-header-height, 117px) + 16px);
   }
 
   .ca-mt__title {
@@ -196,13 +203,12 @@
 
   .ca-mt__status {
     margin: 0;
-    padding: 0 40px;
     font-size: 1rem;
     color: var(--ca-muted);
   }
 
   .ca-mt__status:not(:empty) {
-    padding-block-end: 24px;
+    margin-block-start: 16px;
   }
 
   .ca-mt__link {
@@ -240,7 +246,6 @@
 
   /* Reading */
   .ca-mt__reading,
-  .ca-mt__ask,
   .ca-mt__plain {
     display: grid;
     gap: 24px;
@@ -299,33 +304,45 @@
   }
 
   /* Questions */
-  .ca-mt__ask .ca-estimate__q {
-    display: grid;
-    gap: 20px;
+  .ca-mt__more {
+    margin-block-start: 24px;
   }
 
-  .ca-mt .ca-mt__ask legend.ca-mt__title {
+  .ca-mt__more summary {
+    width: fit-content;
+    font-size: var(--ca-fs-18);
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .ca-mt__ask {
+    display: grid;
+    gap: 32px;
+    margin-block-start: 24px;
+  }
+
+  .ca-mt .ca-mt__ask legend.ca-mt__ask-label {
     margin: 0;
-    font-size: var(--ca-fs-32);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    font-size: var(--ca-fs-20);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
   }
 
   .ca-mt__ask .ca-mt__help {
-    margin: 0;
+    margin: 4px 0 0;
   }
 
-  .ca-mt__nav,
-  .ca-mt__nav-side {
+  .ca-mt__ask .ca-estimate__choices {
+    margin-block-start: 14px;
+  }
+
+  .ca-mt__nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 16px 24px;
-  }
-
-  .ca-mt__nav {
-    justify-content: space-between;
-    margin-block-start: 16px;
   }
 
   /* The plan */
@@ -379,6 +396,7 @@
     font-size: var(--ca-fs-48);
     line-height: 1.1;
     letter-spacing: -0.04em;
+    outline: none;
   }
 
   .ca-mt__table {
@@ -489,8 +507,6 @@
   @media screen and (max-width: 989px) {
     .ca-mt__h1,
     .ca-mt__body,
-    .ca-mt__start-copy,
-    .ca-mt__start-field,
     .ca-mt__block-title,
     .ca-mt__block-body {
       grid-column: 1 / -1;
@@ -498,26 +514,38 @@
   }
 
   @media screen and (max-width: 749px) {
-    .ca-mt__intro {
-      margin-block-end: 40px;
+    /* The address comes before the paragraph, so it is on the first screen. */
+    .ca-mt__hero {
+      row-gap: 32px;
     }
 
-    .ca-mt .ca-mt__start,
-    .ca-mt__panel {
-      padding: 24px 20px;
+    .ca-mt__body {
+      order: 3;
     }
 
-    .ca-mt__status {
-      padding-inline: 20px;
+    .ca-mt .ca-mt__start {
+      order: 2;
     }
 
     .ca-mt__row {
       flex-direction: column;
       align-items: stretch;
+      gap: 16px;
+      padding-block-end: 0;
+      border: 0;
+    }
+
+    .ca-form .ca-mt__input.ca-field__input {
+      padding-block-end: 12px;
+      border-block-end: 1px solid rgb(var(--color-foreground-rgb));
     }
 
     .ca-mt__row .ca-button {
       justify-content: space-between;
+    }
+
+    .ca-mt__panel {
+      padding: 24px 20px;
     }
 
     .ca-mt__facts {
@@ -571,11 +599,9 @@
     { "type": "inline_richtext", "id": "heading", "label": "Page heading", "info": "The page's H1.", "default": "Shopify Migration Services" },
     { "type": "richtext", "id": "text", "label": "Page intro" },
     { "type": "header", "content": "The tool" },
-    { "type": "inline_richtext", "id": "tool_heading", "label": "Heading", "default": "See your move before you make it." },
-    { "type": "textarea", "id": "tool_text", "label": "Text", "default": "Enter your store address to see what each part becomes on Shopify, how long it takes and what to watch for." },
-    { "type": "text", "id": "field_label", "label": "Field label", "default": "Your store" },
-    { "type": "text", "id": "button_label", "label": "Button label", "default": "Show me the move" },
-    { "type": "text", "id": "help", "label": "Under the field", "default": "It takes a few seconds. We only read what any visitor can see." },
+    { "type": "text", "id": "field_label", "label": "Above the field", "default": "Enter your store and see its move to Shopify." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Show me" },
+    { "type": "text", "id": "help", "label": "Under the field", "default": "A few seconds, and no email needed. We only read what any visitor can see." },
     { "type": "text", "id": "book_link", "label": "Book a call link", "default": "#book-a-call" },
     { "type": "header", "content": "Connections" },
     { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Change only to test against another server." },
