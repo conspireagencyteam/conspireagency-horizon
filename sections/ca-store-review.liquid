@@ -3,8 +3,9 @@
 
   /pages/store-review is live and linked from nowhere, so the team can test the review and say what
   it got wrong. The page's seo.hidden metafield keeps it out of search and the sitemap. The address
-  field is the hero and stays put; assets/ca-store-review.js shows the rest under it. The brain does
-  the reading (wireframes docs/STORE-REVIEW.md).
+  field is the hero and stays put; assets/ca-store-review.js shows the rest under it: the steps as
+  they happen, the store's own pages as a real browser opens them, then a score and each finding
+  boxed on a picture of the page. The brain does the reading (wireframes docs/STORE-REVIEW.md).
 {%- endcomment -%}
 
 {%- liquid
@@ -423,6 +424,256 @@
     margin-block-start: 40px;
   }
 
+  /* ── Watching it work ─────────────────────────────────────────────────── */
+  .ca-sr__live-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px 24px;
+    margin-block-start: 40px;
+    align-items: start;
+  }
+
+  .ca-sr__steps,
+  .ca-sr__arriving,
+  .ca-sr__areas,
+  .ca-sr__passed {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ca-sr__steps {
+    border-block-start: 1px solid var(--ca-hairline);
+  }
+
+  .ca-sr__step {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-block-end: 1px solid var(--ca-hairline);
+    font-size: var(--ca-fs-18);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ca-muted);
+    transition: color 0.3s ease;
+  }
+
+  .ca-sr__step.is-looking,
+  .ca-sr__step.is-done {
+    color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-sr__step-text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .ca-sr__step .ca-sr__small {
+    margin: 0;
+  }
+
+  .ca-sr__dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--ca-hairline-strong);
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+
+  .ca-sr__step.is-done .ca-sr__dot {
+    border-color: rgb(var(--color-foreground-rgb));
+    background-color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-sr__step.is-looking .ca-sr__dot {
+    border-color: rgb(var(--color-foreground-rgb));
+    animation: ca-sr-pulse 1.1s ease-in-out infinite;
+  }
+
+  .ca-sr__step.is-skipped {
+    text-decoration: line-through;
+    text-decoration-color: var(--ca-hairline-strong);
+  }
+
+  @keyframes ca-sr-pulse {
+    0%, 100% { background-color: transparent; }
+    50% { background-color: rgb(var(--color-foreground-rgb)); }
+  }
+
+  .ca-sr__arriving {
+    margin-block-start: 32px;
+  }
+
+  .ca-sr__arrived {
+    padding: 12px 0 12px 16px;
+    border-inline-start: 2px solid rgb(var(--color-foreground-rgb));
+    font-size: var(--ca-fs-18);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    animation: ca-sr-arrive 0.45s ease both;
+  }
+
+  .ca-sr__arrived + .ca-sr__arrived {
+    margin-block-start: 12px;
+  }
+
+  @keyframes ca-sr-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ── The store's own pages ────────────────────────────────────────────── */
+  .ca-sr__shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-end;
+  }
+
+  .ca-sr__picture {
+    margin: 0;
+    animation: ca-sr-arrive 0.5s ease both;
+  }
+
+  .ca-sr__picture--phone {
+    width: 168px;
+  }
+
+  .ca-sr__picture--desktop {
+    width: 360px;
+    max-width: 100%;
+  }
+
+  .ca-sr__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--ca-hairline-strong);
+    background-color: #ffffff;
+  }
+
+  .ca-sr__frame--phone {
+    border-radius: 18px;
+  }
+
+  .ca-sr__frame--desktop {
+    border-radius: 6px;
+  }
+
+  .ca-sr__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ca-sr__mark {
+    position: absolute;
+    box-sizing: content-box;
+    margin: -5px;
+    padding: 3px;
+    border: 2px solid #d93025;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2000px rgb(13 17 13 / 0.28);
+    pointer-events: none;
+  }
+
+  .ca-sr__picture .ca-sr__small {
+    margin: 8px 0 0;
+  }
+
+  .ca-sr__findings .ca-sr__picture {
+    margin-block-start: 24px;
+  }
+
+  .ca-sr__findings .ca-sr__picture--phone {
+    width: 260px;
+    max-width: 100%;
+  }
+
+  .ca-sr__findings .ca-sr__picture--desktop {
+    width: 560px;
+  }
+
+  /* ── The score ────────────────────────────────────────────────────────── */
+  .ca-sr__total {
+    margin: 0 0 24px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .ca-sr__total-n {
+    font-size: var(--ca-fs-86);
+  }
+
+  .ca-sr__total-of {
+    font-size: var(--ca-fs-24);
+    color: var(--ca-muted);
+  }
+
+  .ca-sr__areas {
+    margin-block-end: 20px;
+    border-block-start: 1px solid var(--ca-hairline);
+  }
+
+  .ca-sr__area {
+    display: grid;
+    grid-template-columns: 11em 5.5em minmax(60px, 160px) minmax(0, 1fr);
+    gap: 4px 20px;
+    align-items: center;
+    padding: 12px 0;
+    border-block-end: 1px solid var(--ca-hairline);
+    font-size: var(--ca-fs-18);
+    letter-spacing: -0.02em;
+  }
+
+  .ca-sr__area-score {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ca-sr__track {
+    display: block;
+    height: 2px;
+    background-color: var(--ca-hairline-strong);
+  }
+
+  .ca-sr__fill {
+    display: block;
+    height: 100%;
+    background-color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-sr__area .ca-sr__small {
+    margin: 0;
+  }
+
+  .ca-sr__notice {
+    margin-block-start: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--ca-hairline-strong);
+  }
+
+  .ca-sr__passed li {
+    padding: 10px 0;
+    border-block-end: 1px solid var(--ca-hairline);
+    font-size: var(--ca-fs-18);
+    letter-spacing: -0.02em;
+    color: var(--ca-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-sr__step.is-looking .ca-sr__dot,
+    .ca-sr__arrived,
+    .ca-sr__picture {
+      animation: none;
+    }
+
+    .ca-sr__step.is-looking .ca-sr__dot {
+      background-color: rgb(var(--color-foreground-rgb) / 0.5);
+    }
+  }
+
   @media screen and (max-width: 989px) {
     .ca-sr__side,
     .ca-sr__main {
@@ -432,6 +683,21 @@
     /* Read the finding, then judge it. */
     .ca-sr__findings .ca-sr__main {
       order: -1;
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    .ca-sr__live-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ca-sr__area {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .ca-sr__track,
+    .ca-sr__area-lost {
+      grid-column: 1 / -1;
     }
   }
 
@@ -471,6 +737,18 @@
 
     .ca-sr__evidence li {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ca-sr__shots {
+      gap: 16px;
+    }
+
+    .ca-sr__picture--phone {
+      width: calc(50% - 8px);
+    }
+
+    .ca-sr__picture--desktop {
+      width: 100%;
     }
   }
 {% endstylesheet %}

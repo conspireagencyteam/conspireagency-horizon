@@ -1,6 +1,8 @@
 // ca-store-review.js: <ca-store-review>, the store review (sections/ca-store-review.liquid).
 //
-//   address -> reading -> the findings, each with Right, Wrong and a note -> what did we miss
+//   address -> watching it work (the steps, the store's own pages as they are opened, findings as
+//   they arrive) -> the score and the findings, each on a picture of the page, with Right, Wrong and
+//   a note -> what did we miss
 //
 // The page is live and unlisted so our team can test the review (Danny, 2026-12-17). The brain reviews
 // the store (<api>/api/public/store-review; wireframes docs/STORE-REVIEW.md) and keeps the feedback.
@@ -11,6 +13,8 @@ const KEY = 'ca-store-review:v1';
 const KEEP_DAYS = 14;
 const POLL_MS = 900;
 const GIVE_UP_MS = 80000;
+// The browser takes about half a minute, longer when other reviews are ahead of this one.
+const BROWSER_GIVE_UP_MS = 7 * 60000;
 const PATH = '/api/public/store-review';
 
 const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,23 +154,101 @@ class CaStoreReview extends HTMLElement {
     this.wait(run);
   }
 
+  /** Still at work: the code is being read, or the browser is waiting its turn or opening pages. */
+  working() {
+    const r = this.review;
+    if (r.state === 'running') return true;
+    return r.state === 'done' && r.browser && (r.browser.state === 'queued' || r.browser.state === 'running');
+  }
+
   wait(run) {
     const since = Date.now();
-    this.show(h('div', { class: 'ca-sr__reading' }, h('h2', { class: 'ca-sr__title', tabindex: '-1', text: `Reading ${this.review.host}` }), h('span', { class: 'ca-sr__scan', 'aria-hidden': 'true' })));
+    this.live = null;
+    this.watch();
     this.say(`Reading ${this.review.host}.`);
     const tick = async () => {
       if (this.run !== run) return;
-      if (this.review.state !== 'running') return this.result();
-      if (Date.now() - since > GIVE_UP_MS) {
-        this.review.state = 'failed';
+      if (!this.working()) return this.result();
+      if (Date.now() - since > (this.review.state === 'running' ? GIVE_UP_MS : BROWSER_GIVE_UP_MS)) {
+        if (this.review.state === 'running') this.review.state = 'failed';
+        else this.review.browser.state = 'failed';
         return this.result();
       }
       const res = await this.call('GET', `${PATH}/${this.token}`);
       if (this.run !== run) return;
       if (res.ok && res.data.review) this.review = res.data.review;
-      this.timer = setTimeout(tick, this.review.state === 'running' ? POLL_MS : 0);
+      if (this.working()) this.watch();
+      this.timer = setTimeout(tick, this.working() ? POLL_MS : 0);
     };
     tick();
+  }
+
+  // ── Watching it work ─────────────────────────────────────────────────────
+
+  /** One picture of the store's own page, in a phone or a laptop frame, with a box where a finding is. */
+  picture(shot, box, note) {
+    const where = shot.device === 'phone' ? 'on a phone' : 'on a laptop';
+    const names = { home: 'homepage', collection: 'collection page', product: 'product page' };
+    const img = h('img', { src: shot.src, width: shot.w, height: shot.h, loading: 'lazy', decoding: 'async', alt: `${this.review.host} ${names[shot.page] || 'page'} ${where}` });
+    const frame = h('span', { class: `ca-sr__frame ca-sr__frame--${shot.device}` }, img);
+    if (box) {
+      const pct = (n, of) => `${Math.max(0, Math.min(100, (n / of) * 100)).toFixed(2)}%`;
+      const mark = h('span', { class: 'ca-sr__mark', 'aria-hidden': 'true' });
+      mark.style.left = pct(box.x, shot.w);
+      mark.style.top = pct(box.y, shot.h);
+      mark.style.width = pct(box.w, shot.w);
+      mark.style.height = pct(box.h, shot.h);
+      frame.append(mark);
+    }
+    const caption = [`${(names[shot.page] || 'page').replace(/^./, (c) => c.toUpperCase())}, ${where}`, note].filter(Boolean).join('. ');
+    return h('figure', { class: `ca-sr__picture ca-sr__picture--${shot.device}` }, frame, h('figcaption', { class: 'ca-sr__small', text: caption }));
+  }
+
+  watch() {
+    const r = this.review;
+    if (!this.live) {
+      const steps = h('ol', { class: 'ca-sr__steps' });
+      const shots = h('div', { class: 'ca-sr__shots' });
+      const found = h('ul', { class: 'ca-sr__arriving' });
+      const line = h('p', { class: 'ca-sr__text' });
+      this.live = { steps, shots, found, line, seen: new Map(), ids: new Set() };
+      this.show(
+        h(
+          'div',
+          { class: 'ca-sr__live' },
+          h('header', {}, h('p', { class: 'ca-eyebrow', text: r.host }), h('h2', { class: 'ca-sr__title', tabindex: '-1', text: `Reading ${r.host}` }), line),
+          h('div', { class: 'ca-sr__live-cols' }, h('div', {}, steps, found), shots),
+        ),
+        true,
+      );
+    }
+    const live = this.live;
+    const b = r.browser;
+    const list = b ? b.steps : [{ key: 'code', label: "Reading your store's code", state: 'looking', note: null }];
+    live.steps.replaceChildren(...list.map((s) => h('li', { class: `ca-sr__step is-${s.state}` }, h('span', { class: 'ca-sr__dot', 'aria-hidden': 'true' }), h('span', { class: 'ca-sr__step-text' }, h('span', { text: s.label }), s.note ? h('span', { class: 'ca-sr__small', text: s.note }) : null))));
+    live.line.textContent = !b
+      ? 'It takes a few seconds to read the code, then we open your pages in a real browser.'
+      : b.state === 'queued'
+        ? b.ahead > 0
+          ? `${b.ahead === 1 ? 'One review is' : `${b.ahead} reviews are`} ahead of yours. Each takes about half a minute.`
+          : 'Starting a browser on your store.'
+        : 'We open your pages on a phone and a laptop as a visitor would. We don\'t click or buy anything.';
+    for (const shot of b ? b.shots : []) {
+      if (live.seen.get(shot.key) === shot.src) continue;
+      const node = this.picture(shot, null, null);
+      node.dataset.key = shot.key;
+      const old = live.shots.querySelector(`[data-key="${shot.key}"]`);
+      if (old) old.replaceWith(node);
+      else live.shots.append(node);
+      live.seen.set(shot.key, shot.src);
+    }
+    for (const f of r.findings) {
+      if (live.ids.has(f.id)) continue;
+      live.ids.add(f.id);
+      live.found.append(h('li', { class: 'ca-sr__arrived', text: f.title }));
+    }
+    const done = list.filter((s) => s.state === 'done').length;
+    this.say(`${done} of ${list.length} steps done. ${r.findings.length} ${r.findings.length === 1 ? 'finding' : 'findings'} so far.`);
   }
 
   show(node, focus) {
@@ -181,6 +263,7 @@ class CaStoreReview extends HTMLElement {
   result() {
     this.busy(this.button, false);
     this.say('');
+    this.live = null;
     const { state, host } = this.review;
     const title = (text) => h('header', {}, h('p', { class: 'ca-eyebrow', text: host }), h('h2', { class: 'ca-sr__title', tabindex: '-1', text }));
     if (state === 'done') return this.show(this.done(title), true);
@@ -192,8 +275,37 @@ class CaStoreReview extends HTMLElement {
     this.show(h('div', { class: 'ca-sr__plain' }, title(plain[0]), plain[1]), true);
   }
 
+  /** The number, and under it each area with what cost it points. */
+  score(score) {
+    const row = (a) =>
+      h(
+        'li',
+        { class: 'ca-sr__area' },
+        h('span', { class: 'ca-sr__area-name', text: a.label }),
+        h('span', { class: 'ca-sr__area-score', text: a.score === null ? 'Not measured' : String(a.score) }),
+        h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: 'ca-sr__fill', style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
+        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.score === null ? '' : 'Nothing found.' }),
+      );
+    return h(
+      'section',
+      { class: 'ca-sr__block ca-sr__score' },
+      h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'Score' }),
+      h(
+        'div',
+        { class: 'ca-sr__main' },
+        score.total === null
+          ? h('p', { class: 'ca-sr__text', text: "We couldn't measure enough of this store to stand behind a number." })
+          : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
+        h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
+        score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
+        h('p', { class: 'ca-sr__small', text: 'Every point is based on what we measured on your pages. The list is below.' }),
+      ),
+    );
+  }
+
   done(title) {
     const r = this.review;
+    const b = r.browser;
     const n = r.findings.length;
     const form = h('form', { class: 'ca-sr__feedback ca-form', novalidate: true });
     const saved = r.feedback || { findings: {} };
@@ -232,11 +344,19 @@ class CaStoreReview extends HTMLElement {
       note.classList.toggle('ca-sr__error', !res.ok);
       note.textContent = res.ok ? 'Your feedback is saved. You can edit it and save it again.' : res.data.error || 'Something went wrong on our end. Try again in a minute.';
     });
+    const opened = b && b.shots.length ? b.shots.filter((s) => /^(home|collection|product)-(phone|desktop)$/.test(s.key)) : [];
+    const browsed = b && b.state === 'done';
     return h(
       'div',
       { class: 'ca-sr__done' },
-      title(n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : 'We found nothing on the pages we read.'),
+      title(n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : browsed ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.'),
+      b && b.note ? h('p', { class: 'ca-sr__text ca-sr__notice', text: b.note }) : null,
+      r.score ? this.score(r.score) : null,
       n ? list : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
+      b && b.passed.length
+        ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we checked and found in order' }), h('ul', { class: 'ca-sr__main ca-sr__passed' }, b.passed.map((line) => h('li', { text: line }))))
+        : null,
+      opened.length ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'The pages we opened' }), h('div', { class: 'ca-sr__main ca-sr__shots' }, opened.map((s) => this.picture(s, null, null)))) : null,
       h(
         'section',
         { class: 'ca-sr__block' },
@@ -245,7 +365,7 @@ class CaStoreReview extends HTMLElement {
           'div',
           { class: 'ca-sr__main' },
           h('p', { class: 'ca-sr__text' }, r.pages.flatMap((p, i) => [i ? ', ' : '', safe(p.url) ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.page }) : p.page])),
-          h('p', { class: 'ca-sr__small', text: 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
+          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop. Nothing was clicked, and the cart was not opened. Not yet checked: the cart, speed, and how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
         ),
       ),
       form,
@@ -273,6 +393,7 @@ class CaStoreReview extends HTMLElement {
         h('p', { class: 'ca-sr__text', text: f.why }),
         h('p', { class: 'ca-sr__text', text: f.change }),
         h('ul', { class: 'ca-sr__evidence' }, f.evidence.map((e) => h('li', {}, safe(e.url) ? h('a', { href: e.url, target: '_blank', rel: 'noopener noreferrer', text: e.page }) : e.page, h('span', { text: e.text })))),
+        f.seen && f.seen.shot ? this.picture(f.seen.shot, f.seen.box, f.seen.hidden ? 'Scrolled to where it sits, with any pop-up or cookie bar hidden so it shows' : null) : null,
       ),
     );
   }
