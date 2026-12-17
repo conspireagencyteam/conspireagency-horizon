@@ -25,6 +25,9 @@
             "s2_title": "Fractional Shopify Teams",
             "s2_desc": "Your team has hit its limit. The best hire you'll ever make: a full team that turns business problems into solutions.",
             "s2_url": "shopify://products/shopify-fractional-teams",
+            "s3_title": "AI Enablement",
+            "s3_desc": "One memory for everything your team, your store, your code and your marketing platforms know.",
+            "s3_url": "shopify://pages/ai",
             "industries_heading": "Specialties",
             "ifeat_link_text": "Learn more",
             "i1_label": "B2B & Wholesale",
@@ -159,8 +162,9 @@
         "sticky": true,
         "padding-block-start": 20,
         "padding-block-end": 20,
-        "cta_label": "Book a call",
-        "cta_link": "/pages/contact#book-a-call"
+        "cta_label": "Get in touch",
+        "drawer_cta_label": "Get in touch",
+        "cta_link": "shopify://pages/contact"
       }
     }
   },

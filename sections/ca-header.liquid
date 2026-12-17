@@ -2,7 +2,7 @@
   ca-header.liquid — Conspire Agency minimal header (Conspire v2.0 design).
 
   Nav (left, from a Shopify navigation menu) + logo (right, theme logo setting).
-  The "Book a call" CTA is NOT in the nav: it is a floating pill pinned to the
+  The "Get in touch" CTA is NOT in the nav: it is a floating pill pinned to the
   viewport's bottom-right (.ca-header__float). On pages whose hero (first main
   section) has its own call-to-action button it slides in once the
   hero has mostly scrolled out of view; on pages whose hero has no CTA (services
@@ -198,6 +198,9 @@
                 {%- if mega_block.type == 'services_mega' -%}
                   <li><a href="{{ mega_block.settings.s2_url | default: '/products/shopify-fractional-teams' }}">{{ mega_block.settings.s2_title | default: 'Fractional Shopify Teams' }}</a></li>
                   <li><a href="{{ mega_block.settings.s1_url | default: '/products/shopify-websites' }}">{{ mega_block.settings.s1_title | default: 'Shopify Website Builds' }}</a></li>
+                  {%- if mega_block.settings.s3_title != blank -%}
+                    <li><a href="{{ mega_block.settings.s3_url | default: '/pages/ai' }}">{{ mega_block.settings.s3_title }}</a></li>
+                  {%- endif -%}
                   {%- comment -%} Conspire Agency: specialty areas (i1..i5) collapse into a disclosure on the drawer. {%- endcomment -%}
                   {%- assign has_specialty = false -%}
                   {%- for i in (1..6) -%}
@@ -250,7 +253,7 @@
 -%}
 {%- if section.settings.cta_label != blank and request.path != cta_path -%}
   {%- comment -%}
-    Floating "Book a call": a sibling of <ca-header> (not a child) so the header's
+    Floating "Get in touch": a sibling of <ca-header> (not a child) so the header's
     sticky/transparent rules never touch it. Starts hidden (visibility:hidden,
     so it is out of the tab order and the a11y tree) and ca-header.js sets
     data-visible once the hero has scrolled past.
@@ -1178,7 +1181,7 @@
       "type": "text",
       "id": "cta_label",
       "label": "Button label",
-      "default": "Book a call"
+      "default": "Get in touch"
     },
     {
       "type": "url",
@@ -1191,7 +1194,7 @@
       "id": "drawer_cta_label",
       "label": "Mobile menu button label",
       "info": "A button at the end of the mobile menu, linking to the button link above. Leave empty to remove it.",
-      "default": "Book a call"
+      "default": "Get in touch"
     },
     {
       "type": "header",
@@ -1297,6 +1300,22 @@
           "type": "url",
           "id": "s2_url",
           "label": "Service 2 link"
+        },
+        {
+          "type": "text",
+          "id": "s3_title",
+          "label": "Service 3 title",
+          "info": "Optional. Leave empty to show two services."
+        },
+        {
+          "type": "text",
+          "id": "s3_desc",
+          "label": "Service 3 description"
+        },
+        {
+          "type": "url",
+          "id": "s3_url",
+          "label": "Service 3 link"
         },
         {
           "type": "header",
