@@ -322,7 +322,7 @@
         "heading": "Yearly commitment rates. Six month terms available.",
         "intro_button_label": "See Full Pricing",
         "intro_button_link": "shopify://pages/pricing",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button-secondary",
         "background_color": "#f2f2f2",
@@ -404,7 +404,7 @@
       "settings": {
         "eyebrow": "",
         "heading": "The honest answers, before the call.",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "statement": "",

@@ -108,8 +108,8 @@
         "eyebrow": "Our public apps",
         "heading": "Our apps power hundreds of Shopify stores and reach millions of customers every month.",
         "intro": "<p>The team that builds your custom app also maintains five public apps on the Shopify App Store. That is the bar: production software, used every day by stores that cannot afford downtime.</p>",
-        "contact_label": "Contact Us",
-        "contact_link": "/pages/contact",
+        "contact_label": "Book a call",
+        "contact_link": "#book-a-call",
         "store_label_top": "Find it on the",
         "store_label_bottom": "Shopify App Store",
         "background_color": "{{ settings.color_palette.color2 }}",
@@ -296,7 +296,7 @@
             "price": "$7.5k",
             "values": "1 week of the senior team\nA defined job: an integration, a storefront tool or a complete app with its own admin\nScoped and quoted in weeks before we start; each week is invoiced before it begins\nyes\nyes\nQuoted before they are built\n30 days of fixes, then App care covers hosting, updates and fixes",
             "highlight": true,
-            "button_label": "Get Started",
+            "button_label": "Book a call",
             "button_link": "#book-a-call"
           }
         }
@@ -387,7 +387,7 @@
       "settings": {
         "eyebrow": "",
         "heading": "Frequently asked questions",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "statement": "",

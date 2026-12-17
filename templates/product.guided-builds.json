@@ -121,7 +121,7 @@
         "heading_tag": "h2",
         "column_start": "5",
         "size": "lg",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "style_class": "button",
         "rule": false,

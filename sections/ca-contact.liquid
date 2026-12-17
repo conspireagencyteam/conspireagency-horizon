@@ -18,10 +18,10 @@
   left blank. "How did you hear about us?" keeps one AI assistant option
   (Danny, 2026-11-20); the referrer field says which assistant it was.
 
-  "What are you looking for?" (2026-11-21) decides which budget question shows: build budget in six
-  bands from $15K (no band below it, so the floor reads as the floor) to $150K+ (so a large brand
-  sees we take large builds), a monthly budget for an ongoing team, a project budget for a defined
-  job. The brain reads them to shape the automatic reply (docs/CONTACT-FORM.md in the brain repo).
+  "What are you looking for?" (2026-11-21) decides which budget question shows: since 2026-12-17 a
+  build budget as a two-handle range from $15K (the floor) to $100K+, a monthly budget for an
+  ongoing team as a range from $6K to $20K+ (with the paid media question, asked only of a team),
+  a project budget for a defined job. The brain reads them to shape the automatic reply (docs/CONTACT-FORM.md in the brain repo).
 {%- endcomment -%}
 
 {%- liquid
@@ -95,20 +95,21 @@
             <label class="ca-field__label" for="ContactModernEmail">Work email</label>
             <input class="ca-field__input" id="ContactModernEmail" type="email" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@brand.com" value="{{ form.email }}" required>
           </div>
-          <div class="ca-field">
-            <label class="ca-field__label" for="ContactModernBrand">Brand</label>
-            <input class="ca-field__input" id="ContactModernBrand" type="text" name="contact[Brand]" autocomplete="organization" placeholder="Brand or company name">
-          </div>
+          {%- comment -%}
+            Danny, 2026-12-17 ("the new inquiry form is a little daunting"): no Brand (their email
+            and message say it) and no role; revenue is "Annual revenue"; the budget is a range
+            with two handles for a build ($15K to $100K+) or a team ($6K to $20K+ a month); paid
+            media spend is asked only for a team. The field names the brain reads are unchanged.
+          {%- endcomment -%}
           {%- render 'ca-select', id: 'ContactModernLookingFor', name: 'contact[Looking for]', label: 'What are you looking for?', options: section.settings.looking_for_options -%}
-          {%- render 'ca-select', id: 'ContactModernBuildBudget', name: 'contact[Build budget]', label: 'Build budget', options: section.settings.build_budget_options, full: true, group: 'build' -%}
-          {%- render 'ca-select', id: 'ContactModernMonthlyBudget', name: 'contact[Monthly budget]', label: 'Monthly budget', options: section.settings.monthly_budget_options, full: true, group: 'team' -%}
+          {%- render 'ca-select', id: 'ContactModernRevenue', name: 'contact[Annual eCommerce Revenue]', label: 'Annual revenue', options: section.settings.revenue_options -%}
+          {%- render 'ca-budget-range', id: 'ContactModernBuildBudget', name: 'contact[Build budget]', label: 'Build budget', min: 15, max: 100, step: 5, group: 'build' -%}
+          {%- render 'ca-budget-range', id: 'ContactModernMonthlyBudget', name: 'contact[Monthly budget]', label: 'Monthly budget', min: 6, max: 20, step: 1, suffix: ' a month', group: 'team' -%}
           {%- render 'ca-select', id: 'ContactModernProjectBudget', name: 'contact[Project budget]', label: 'Project budget', options: section.settings.project_budget_options, full: true, group: 'project' -%}
-          {%- render 'ca-select', id: 'ContactModernRole', name: 'contact[Your Role]', label: 'Your role', options: section.settings.role_options -%}
+          {%- render 'ca-select', id: 'ContactModernSpend', name: 'contact[Monthly Paid Media Spend]', label: 'Monthly paid media spend', options: section.settings.spend_options, full: true, group: 'team' -%}
           {%- render 'ca-select', id: 'ContactModernPlatform', name: 'contact[Current Platform]', label: 'Current platform', options: section.settings.platform_options -%}
-          {%- render 'ca-select', id: 'ContactModernErp', name: 'contact[ERP / Back-office]', label: 'ERP / back-office', options: section.settings.erp_options -%}
           {%- render 'ca-select', id: 'ContactModernTimeline', name: 'contact[Timeline]', label: 'Timeline', options: section.settings.timeline_options -%}
-          {%- render 'ca-select', id: 'ContactModernRevenue', name: 'contact[Annual eCommerce Revenue]', label: 'Annual eCommerce revenue', options: section.settings.revenue_options -%}
-          {%- render 'ca-select', id: 'ContactModernSpend', name: 'contact[Monthly Paid Media Spend]', label: 'Monthly paid media spend', options: section.settings.spend_options, full: true -%}
+          {%- render 'ca-select', id: 'ContactModernErp', name: 'contact[ERP / Back-office]', label: 'ERP / back-office', options: section.settings.erp_options, full: true -%}
           <div class="ca-field ca-field--full">
             <label class="ca-field__label" for="ContactModernMessage">What problems is the business facing?</label>
             <textarea class="ca-field__input" id="ContactModernMessage" name="contact[message]" rows="6" placeholder="What's getting in the way right now, and what good would look like." required></textarea>
@@ -160,11 +161,36 @@
             Array.prototype.forEach.call(groups, function (el) {
               var on = el.getAttribute('data-ca-budget') === g;
               el.style.display = on ? '' : 'none';
-              var sel = el.querySelector('select');
-              if (sel) sel.disabled = !on;
+              Array.prototype.forEach.call(el.querySelectorAll('select, input'), function (c) { c.disabled = !on; });
             });
           }
           if (need && groups.length) { showBudget(); need.addEventListener('change', showBudget); }
+
+          // The two-handle budget ranges (snippets/ca-budget-range): keep the handles a step apart,
+          // colour the span between them, and write the line the brain reads into the hidden field.
+          Array.prototype.forEach.call(form.querySelectorAll('[data-ca-range]'), function (el) {
+            var min = +el.getAttribute('data-min'), max = +el.getAttribute('data-max'), step = +el.getAttribute('data-step');
+            var suffix = el.getAttribute('data-suffix') || '';
+            var inputs = el.querySelectorAll('input[type="range"]'), lo = inputs[0], hi = inputs[1];
+            var out = el.querySelector('output'), fill = el.querySelector('.ca-range__fill'), field = el.querySelector('[data-ca-range-value]');
+            var k = function (v) { return '$' + v + 'K' + (v >= max ? '+' : ''); };
+            function update(moved) {
+              var a = +lo.value, b = +hi.value;
+              if (b - a < step) { if (moved === lo) { a = b - step; lo.value = a; } else { b = a + step; hi.value = b; } }
+              var text = k(a) + ' to ' + k(b) + suffix;
+              out.textContent = text;
+              field.value = text;
+              lo.setAttribute('aria-valuetext', k(a));
+              hi.setAttribute('aria-valuetext', k(b));
+              fill.style.insetInlineStart = ((a - min) / (max - min) * 100) + '%';
+              fill.style.insetInlineEnd = (100 - (b - min) / (max - min) * 100) + '%';
+              // The handle last moved stays on top, so two handles near the end can still be pulled apart.
+              lo.style.zIndex = moved === lo || a > max - step * 2 ? 3 : 2;
+            }
+            lo.addEventListener('input', function () { update(lo); });
+            hi.addEventListener('input', function () { update(hi); });
+            update(null);
+          });
         })();
       </script>
       <script>
@@ -457,14 +483,11 @@
     { "type": "textarea", "id": "success_text", "label": "Success message", "default": "Thanks for reaching out. A senior member of the team will reply within one business day." },
     { "type": "header", "content": "Dropdown options", "info": "One per line" },
     { "type": "textarea", "id": "looking_for_options", "label": "What are you looking for", "default": "An ongoing senior team (fractional)\nA new Shopify build\nA defined project (one to a few weeks)\nNot sure yet", "info": "The budget question shown follows the answer: 'ongoing' or 'fractional' shows Monthly budget, 'build' shows Build budget, 'project' shows Project budget." },
-    { "type": "textarea", "id": "build_budget_options", "label": "Build budget", "default": "$15K to $25K\n$25K to $45K\n$45K to $75K\n$75K to $150K\n$150K+\nNot sure yet" },
-    { "type": "textarea", "id": "monthly_budget_options", "label": "Monthly budget", "default": "$6K to $10K\n$10K to $20K\n$20K+\nNot sure yet" },
     { "type": "textarea", "id": "project_budget_options", "label": "Project budget", "default": "Under $15K\n$15K to $40K\n$40K+\nNot sure yet" },
-    { "type": "textarea", "id": "role_options", "label": "Your role", "default": "Founder / CEO\nCMO / Head of Marketing\nHead of Ecommerce / Digital\nCTO / Head of Engineering / IT\nOps / Supply chain\nAgency / Partner\nOther" },
     { "type": "textarea", "id": "platform_options", "label": "Current platform", "default": "Shopify Plus\nShopify\nMagento / Adobe Commerce\nBigCommerce\nSalesforce Commerce Cloud\nWooCommerce\nCustom / in-house\nNot online yet" },
     { "type": "textarea", "id": "erp_options", "label": "ERP / back-office", "default": "Microsoft Dynamics 365 F&O\nMicrosoft Dynamics 365 Business Central\nNetSuite\nSAP\nSalsify (PIM)\nOther\nNone yet" },
     { "type": "textarea", "id": "timeline_options", "label": "Timeline", "default": "Live as soon as possible\nThis quarter\nNext 6 months\nExploring / planning" },
-    { "type": "textarea", "id": "revenue_options", "label": "Annual eCommerce revenue", "default": "Pre-launch\n$500K to $1M\n$1M to $10M\n$10M to $50M\n$50M+" },
+    { "type": "textarea", "id": "revenue_options", "label": "Annual revenue", "default": "Pre-launch\n$500K to $1M\n$1M to $10M\n$10M to $50M\n$50M+" },
     { "type": "textarea", "id": "spend_options", "label": "Monthly paid media spend", "default": "Under $50K/month\n$50K to $150K/month\n$150K to $500K/month\n$500K to $1M/month\n$1M+/month" },
     { "type": "textarea", "id": "source_options", "label": "How did you hear about us", "default": "AI assistant (ChatGPT, Claude, Perplexity)\nGoogle search\nShopify Partner Directory\nClutch or another directory\nReferral / word of mouth\nLinkedIn\nInstagram\nYouTube\nEvent\nOther" },
     { "type": "header", "content": "Quote card" },

@@ -15,7 +15,7 @@
 {%- liquid
   assign store_label_top = section.settings.store_label_top | default: 'Find it on the'
   assign store_label_bottom = section.settings.store_label_bottom | default: 'Shopify App Store'
-  assign contact_label = section.settings.contact_label | default: 'Contact Us'
+  assign contact_label = section.settings.contact_label | default: 'Book a call'
   assign contact_link = section.settings.contact_link
 -%}
 
@@ -431,7 +431,7 @@
       "type": "text",
       "id": "contact_label",
       "label": "Contact button label",
-      "default": "Contact Us"
+      "default": "Book a call"
     },
     {
       "type": "url",
@@ -550,7 +550,7 @@
         "eyebrow": "Our Shopify Apps",
         "heading": "Our apps power hundreds of Shopify stores and reach millions of customers every month.",
         "intro": "<p>They're built specifically for established, high-revenue business owners, with features tailored to the way they actually run their stores.</p>",
-        "contact_label": "Contact Us",
+        "contact_label": "Book a call",
         "store_label_top": "Find it on the",
         "store_label_bottom": "Shopify App Store"
       },

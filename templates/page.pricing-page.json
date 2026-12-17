@@ -54,7 +54,7 @@
         "terms": "12-month commitment rates. Six-month terms available. Month One, a paid trial, is $6,000.",
         "button_label": "See What's Included",
         "button_link": "shopify://products/shopify-fractional-teams",
-        "button2_label": "Book a Call",
+        "button2_label": "Book a call",
         "button2_link": "#book-a-call",
         "list_label": "What you can hand us",
         "list": "Strategy and roadmap\nDesign and development\nTesting and monitoring\nConversion\nRetention and subscriptions\nSearch and AI discovery\nCompliance and privacy\nData and tracking\nCustom software and integrations\nPaid media",
@@ -74,7 +74,7 @@
         "cycle": "a week",
         "line": "One week of the senior team on your job, starting on day one. No long-term commitment.",
         "terms": "We scope the job and quote it in weeks before we start. Each week is invoiced before it begins. Apps we build get 30 days of fixes after launch, then App care covers hosting, updates and fixes. Smaller changes are quoted by the day.",
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call",
         "button2_label": "",
         "button2_link": "",
@@ -167,7 +167,7 @@
         "text_color": "",
         "padding-block-start": 80,
         "padding-block-end": 80,
-        "button_label": "Book a Call",
+        "button_label": "Book a call",
         "button_link": "#book-a-call"
       }
     },
