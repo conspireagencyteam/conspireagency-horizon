@@ -363,13 +363,17 @@ class CaMigrationTool extends HTMLElement {
       ['Today', this.request.scan.platformName || 'Another platform'],
       c.products ? ['Products', `${c.partial ? 'At least ' : ''}${number(c.products)}`] : null,
       c.categories ? ['Categories', number(c.categories)] : null,
+      c.articles ? ['Articles', `${c.partial ? 'At least ' : ''}${number(c.articles)}`] : null,
       c.addresses ? ['Web addresses', number(c.addresses)] : null,
     ].filter(Boolean);
+    // What we could not count, or left out of a count, in the brain's own words.
+    const notes = Array.isArray(c.notes) ? c.notes : [];
     const root = h(
       'div',
       { class: 'ca-mt__plan' },
       this.head('Your move to Shopify', this.host),
-      h('dl', { class: 'ca-mt__facts' }, facts.map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })))),
+      h('dl', { class: `ca-mt__facts${facts.length > 4 ? ' ca-mt__facts--five' : ''}` }, facts.map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })))),
+      notes.length ? h('div', { class: 'ca-mt__counts-notes' }, notes.map((text) => h('p', { class: 'ca-mt__note', text }))) : null,
       plan.weeks ? this.block('Timeline', h('p', { class: 'ca-mt__weeks', tabindex: '-1', text: plan.weeks }), plan.weeksNote ? h('p', { class: 'ca-mt__note', text: plan.weeksNote }) : null, this.questions()) : null,
       this.block('What each part becomes', this.table(plan.rows), h('p', { class: 'ca-mt__note', text: "Here's what we could see from outside. We'll cover anything else you run on the call." })),
       plan.productPages ? this.block('Your product pages', h('p', { class: 'ca-mt__text', text: plan.productPages.text }), plan.productPages.found.length ? this.signals(plan.productPages) : null) : null,
