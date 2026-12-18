@@ -188,7 +188,7 @@ class CaStoreReview extends HTMLElement {
   /** One picture of the store's own page, in a phone or a laptop frame, with a box where a finding is. */
   picture(shot, box, note) {
     const where = shot.device === 'phone' ? 'on a phone' : 'on a laptop';
-    const names = { home: 'homepage', collection: 'collection page', product: 'product page' };
+    const names = { home: 'homepage', collection: 'collection page', product: 'product page', menu: 'menu', collections: 'collection list', missing: 'page for a missing address', blog: 'blog', article: 'blog post', cart: 'cart' };
     const img = h('img', { src: shot.src, width: shot.w, height: shot.h, loading: 'lazy', decoding: 'async', alt: `${this.review.host} ${names[shot.page] || 'page'} ${where}` });
     const frame = h('span', { class: `ca-sr__frame ca-sr__frame--${shot.device}` }, img);
     if (box) {
@@ -232,7 +232,7 @@ class CaStoreReview extends HTMLElement {
         ? b.ahead > 0
           ? `${b.ahead === 1 ? 'One review is' : `${b.ahead} reviews are`} ahead of yours. Each takes about half a minute.`
           : 'Starting a browser on your store.'
-        : 'We open your pages on a phone and a laptop as a visitor would. We don\'t click or buy anything.';
+        : 'We open your pages on a phone and a laptop as a visitor would. We add your best seller to the cart once, and never go to checkout.';
     for (const shot of b ? b.shots : []) {
       if (live.seen.get(shot.key) === shot.src) continue;
       const node = this.picture(shot, null, null);
@@ -296,11 +296,20 @@ class CaStoreReview extends HTMLElement {
         score.total === null
           ? h('p', { class: 'ca-sr__text', text: "We couldn't measure enough of this store to stand behind a number." })
           : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
-        h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
+        score.total === null ? null : h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
         score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
         h('p', { class: 'ca-sr__small', text: 'Every point is based on what we measured on your pages. The list is below.' }),
       ),
     );
+  }
+
+  /** Speed as we timed it: the pages on a slowed phone, then what the homepage weighs. Numbers, each with Google's word for it. */
+  speed(speed) {
+    const word = { good: 'Good', needs_work: 'Needs work', poor: 'Poor' };
+    const line = (name, value, rating) => h('li', { class: 'ca-sr__speed-row' }, h('span', { class: 'ca-sr__area-name', text: name }), h('span', { class: 'ca-sr__area-score', text: value }), h('span', { class: 'ca-sr__small', text: rating ? word[rating] || '' : '' }));
+    const rows = (speed.rows || []).map((r) => line(r.label, r.value, r.rating));
+    if (!rows.length) return null;
+    return h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'Speed, as we timed it' }), h('div', { class: 'ca-sr__main' }, h('ul', { class: 'ca-sr__areas ca-sr__speed' }, rows), h('p', { class: 'ca-sr__small', text: speed.how })));
   }
 
   done(title) {
@@ -344,7 +353,7 @@ class CaStoreReview extends HTMLElement {
       note.classList.toggle('ca-sr__error', !res.ok);
       note.textContent = res.ok ? 'Your feedback is saved. You can edit it and save it again.' : res.data.error || 'Something went wrong on our end. Try again in a minute.';
     });
-    const opened = b && b.shots.length ? b.shots.filter((s) => /^(home|collection|product)-(phone|desktop)$/.test(s.key)) : [];
+    const opened = b && b.shots.length ? b.shots.filter((s) => /^(home|collection|product|menu|collections|missing|blog|article|cart)-(phone|desktop)(-drawer)?$/.test(s.key)) : [];
     const browsed = b && b.state === 'done';
     return h(
       'div',
@@ -353,6 +362,7 @@ class CaStoreReview extends HTMLElement {
       b && b.note ? h('p', { class: 'ca-sr__text ca-sr__notice', text: b.note }) : null,
       r.score ? this.score(r.score) : null,
       n ? list : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
+      b && b.speed ? this.speed(b.speed) : null,
       b && b.passed.length
         ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we checked and found in order' }), h('ul', { class: 'ca-sr__main ca-sr__passed' }, b.passed.map((line) => h('li', { text: line }))))
         : null,
@@ -365,7 +375,7 @@ class CaStoreReview extends HTMLElement {
           'div',
           { class: 'ca-sr__main' },
           h('p', { class: 'ca-sr__text' }, r.pages.flatMap((p, i) => [i ? ', ' : '', safe(p.url) ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.page }) : p.page])),
-          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop. Nothing was clicked, and the cart was not opened. Not yet checked: the cart, speed, and how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
+          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop, then your menu, your collection list, a made-up address and your blog. We pressed two things: your menu, and the buy button on your best seller, once. We never go to checkout. Not yet checked: how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
         ),
       ),
       form,
