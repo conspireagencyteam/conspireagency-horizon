@@ -13,7 +13,7 @@ const KEY = 'ca-store-review:v1';
 const KEEP_DAYS = 14;
 const POLL_MS = 900;
 const GIVE_UP_MS = 80000;
-// The browser takes about half a minute, longer when other reviews are ahead of this one.
+// The browser takes about a minute, longer when other reviews are ahead of this one.
 const BROWSER_GIVE_UP_MS = 7 * 60000;
 const PATH = '/api/public/store-review';
 
@@ -230,7 +230,7 @@ class CaStoreReview extends HTMLElement {
       ? 'It takes a few seconds to read the code, then we open your pages in a real browser.'
       : b.state === 'queued'
         ? b.ahead > 0
-          ? `${b.ahead === 1 ? 'One review is' : `${b.ahead} reviews are`} ahead of yours. Each takes about half a minute.`
+          ? `${b.ahead === 1 ? 'One review is' : `${b.ahead} reviews are`} ahead of yours. Each takes about a minute.`
           : 'Starting a browser on your store.'
         : 'We open your pages on a phone and a laptop as a visitor would. We add your best seller to the cart once, and never go to checkout.';
     for (const shot of b ? b.shots : []) {
