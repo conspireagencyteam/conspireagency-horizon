@@ -23,7 +23,13 @@
     section_id: section.id
   %}
   <div class="ca-inner">
-    <ca-store-review class="ca-sr__app" data-api="{{ api_base | escape }}">
+    <ca-store-review
+      class="ca-sr__app"
+      data-api="{{ api_base | escape }}"
+      data-book-src="{{ 'ca-book.js' | asset_url }}"
+      data-book-event="{{ section.settings.calendly_url | escape }}"
+      data-book-height="{{ section.settings.calendly_height | default: 700 }}"
+    >
       {%- if section.settings.heading != blank -%}<h1 class="ca-sr__h1">{{ section.settings.heading }}</h1>{%- endif -%}
       {%- if section.settings.text != blank -%}<p class="ca-sr__lede">{{ section.settings.text }}</p>{%- endif -%}
 
@@ -420,6 +426,51 @@
     color: var(--ca-muted);
   }
 
+  /* The public view: the email field, the three to fix first, the booking module. */
+  .ca-sr__gate {
+    display: grid;
+    gap: 16px;
+    max-width: 480px;
+  }
+
+  .ca-sr__first {
+    display: grid;
+    gap: 16px;
+    margin: 16px 0 24px;
+    padding: 0;
+    list-style: none;
+    counter-reset: ca-sr-first;
+  }
+
+  .ca-sr__first li {
+    display: grid;
+    gap: 4px;
+    padding: 16px 0 0 40px;
+    border-top: 1px solid var(--ca-hairline);
+    position: relative;
+    counter-increment: ca-sr-first;
+  }
+
+  .ca-sr__first li::before {
+    content: counter(ca-sr-first, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 16px;
+    font-size: var(--ca-fs-12, 12px);
+    letter-spacing: 0.08em;
+    color: var(--ca-muted);
+  }
+
+  .ca-sr__first-title {
+    font-size: var(--ca-fs-18);
+    line-height: 1.35;
+  }
+
+  .ca-sr__ending .ca-book {
+    display: block;
+    margin-top: 32px;
+  }
+
   .ca-sr__book {
     margin-block-start: 40px;
   }
@@ -789,6 +840,9 @@
     { "type": "text", "id": "field_label", "label": "Label over the address bar", "default": "Enter your website" },
     { "type": "text", "id": "help", "label": "Under the field" },
     { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Change only to test against another server." },
+    { "type": "header", "content": "Booking", "info": "The booking module the public view ends on, as on the contact page." },
+    { "type": "text", "id": "calendly_url", "label": "Calendly URL", "default": "https://calendly.com/d/crbh-5vt-9jc/website-strategy-consultation-intro-call-conspire?hide_event_type_details=1&hide_gdpr_banner=1" },
+    { "type": "range", "id": "calendly_height", "label": "Fallback height", "min": 500, "max": 1200, "step": 50, "unit": "px", "default": 700 },
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "background_color", "label": "t:settings.background", "default": "#F2F2F2" },
     { "type": "color", "id": "text_color", "label": "t:settings.text" },

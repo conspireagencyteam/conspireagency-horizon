@@ -16,6 +16,8 @@ const GIVE_UP_MS = 80000;
 // The browser takes about a minute, longer when other reviews are ahead of this one.
 const BROWSER_GIVE_UP_MS = 7 * 60000;
 const PATH = '/api/public/store-review';
+// What the review opened and pressed, said on both views.
+const WHAT_WE_DID = 'We opened your homepage, a collection and your best seller on a phone and a laptop, then your menu, your collection list, a made-up address and your blog. We pressed two things once each: your menu and the buy button on your best seller. If a pop-up or cookie bar covered the button, we closed or declined it first. If the button opened a chooser, we took the first option. We never type anything and never go to checkout. Not yet checked: how your store behaves for visitors outside the United States.';
 
 const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -75,7 +77,28 @@ class CaStoreReview extends HTMLElement {
       e.preventDefault();
       this.start();
     });
+    // The public view. `?show=public` previews it while the team's page is still the default (not `view`: Shopify reads
+    // that as another template); a link from the email carries the review and its key, which shows every finding.
+    // Which view a visitor gets is decided by the brain.
+    const query = new URLSearchParams(window.location.search);
+    this.view = query.get('show') === 'public' ? 'public' : null;
+    const linked = query.get('review');
+    const key = query.get('key');
+    if (linked && /^[a-f0-9]{64}$/.test(linked)) {
+      this.key = key && /^[a-f0-9]{32}$/.test(key) ? key : null;
+      this.open({ token: linked });
+      return;
+    }
     this.offerLast();
+  }
+
+  /** What every read asks for: the public view when previewed, and the key from an emailed link. */
+  query() {
+    const p = new URLSearchParams();
+    if (this.view) p.set('view', this.view);
+    if (this.key) p.set('key', this.key);
+    const q = p.toString();
+    return q ? `?${q}` : '';
   }
 
   disconnectedCallback() {
@@ -145,7 +168,7 @@ class CaStoreReview extends HTMLElement {
   async open(last) {
     clearTimeout(this.timer);
     const run = (this.run = {});
-    const res = await this.call('GET', `${PATH}/${last.token}`);
+    const res = await this.call('GET', `${PATH}/${last.token}${this.query()}`);
     if (this.run !== run) return;
     if (!res.ok || !res.data.review) return this.error('That review has expired. Enter the store again.');
     this.token = last.token;
@@ -174,7 +197,7 @@ class CaStoreReview extends HTMLElement {
         else this.review.browser.state = 'failed';
         return this.result();
       }
-      const res = await this.call('GET', `${PATH}/${this.token}`);
+      const res = await this.call('GET', `${PATH}/${this.token}${this.query()}`);
       if (this.run !== run) return;
       if (res.ok && res.data.review) this.review = res.data.review;
       if (this.working()) this.watch();
@@ -266,7 +289,7 @@ class CaStoreReview extends HTMLElement {
     this.live = null;
     const { state, host } = this.review;
     const title = (text) => h('header', {}, h('p', { class: 'ca-eyebrow', text: host }), h('h2', { class: 'ca-sr__title', tabindex: '-1', text }));
-    if (state === 'done') return this.show(this.done(title), true);
+    if (state === 'done') return this.show(this.review.mode === 'public' ? this.donePublic(title) : this.done(title), true);
     const plain = {
       not_shopify: ["This store isn't on Shopify.", h('p', { class: 'ca-sr__text' }, "If you're considering a move, ", h('a', { href: '/products/shopify-migration', text: 'we can show you what that looks like' }), '.')],
       refused: ["This store blocks readers like ours, so there's nothing to review.", null],
@@ -285,7 +308,8 @@ class CaStoreReview extends HTMLElement {
         h('span', { class: 'ca-sr__area-name', text: a.label }),
         h('span', { class: 'ca-sr__area-score', text: a.score === null ? (a.thin ? 'One check' : 'Not measured') : String(a.score) }),
         h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: 'ca-sr__fill', style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
-        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.score === null && !a.thin ? '' : 'Nothing found.' }),
+        // Before the email the public view counts what cost an area its points; the names come with the full review.
+        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.found ? `${a.found} ${a.found === 1 ? 'finding' : 'findings'}.` : a.score === null && !a.thin ? '' : 'Nothing found.' }),
       );
     return h(
       'section',
@@ -299,7 +323,7 @@ class CaStoreReview extends HTMLElement {
           : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
         score.total === null ? null : h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
         score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
-        h('p', { class: 'ca-sr__small', text: 'Every point is based on what we measured on your pages. The list is below.' }),
+        h('p', { class: 'ca-sr__small', text: this.review.gate && !this.review.gate.unlocked && this.review.gate.more ? 'Every point comes from what we measured on your pages. The three findings that cost you the most are below.' : 'Every point is based on what we measured on your pages. The list is below.' }),
       ),
     );
   }
@@ -376,7 +400,7 @@ class CaStoreReview extends HTMLElement {
           'div',
           { class: 'ca-sr__main' },
           h('p', { class: 'ca-sr__text' }, r.pages.flatMap((p, i) => [i ? ', ' : '', safe(p.url) ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.page }) : p.page])),
-          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop, then your menu, your collection list, a made-up address and your blog. We pressed two things once each: your menu and the buy button on your best seller. If a pop-up or cookie bar covered the button, we closed or declined it first. If the button opened a chooser, we took the first option. We never type anything and never go to checkout. Not yet checked: how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
+          h('p', { class: 'ca-sr__small', text: browsed ? WHAT_WE_DID : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
         ),
       ),
       form,
@@ -384,19 +408,146 @@ class CaStoreReview extends HTMLElement {
     );
   }
 
-  finding(f, saved) {
+  /** The parts both views end their findings with: what was in order, the pages opened and what was read. */
+  readings() {
+    const r = this.review;
+    const b = r.browser;
+    const opened = b && b.shots.length ? b.shots.filter((s) => /^(home|collection|product|menu|collections|missing|blog|article|cart)-(phone|desktop)(-drawer)?$/.test(s.key)) : [];
+    const browsed = b && b.state === 'done';
+    return [
+      b && b.speed ? this.speed(b.speed) : null,
+      b && b.passed.length
+        ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we checked and found in order' }), h('ul', { class: 'ca-sr__main ca-sr__passed' }, b.passed.map((line) => h('li', { text: line }))))
+        : null,
+      opened.length ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'The pages we opened' }), h('div', { class: 'ca-sr__main ca-sr__shots' }, opened.map((s) => this.picture(s, null, null)))) : null,
+      h(
+        'section',
+        { class: 'ca-sr__block' },
+        h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we read' }),
+        h(
+          'div',
+          { class: 'ca-sr__main' },
+          h('p', { class: 'ca-sr__text' }, r.pages.flatMap((p, i) => [i ? ', ' : '', safe(p.url) ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.page }) : p.page])),
+          h('p', { class: 'ca-sr__small', text: browsed ? WHAT_WE_DID : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
+        ),
+      ),
+    ];
+  }
+
+  /** The address that the rest of the review is sent to: one field, and what became of the last one sent. */
+  gate() {
+    const r = this.review;
+    const g = r.gate;
+    const said = (ask) =>
+      ask.state === 'sent'
+        ? `The full review is on its way to ${ask.email}.`
+        : ask.state === 'held'
+          ? `We'll send the full review to ${ask.email} shortly.`
+          : `The full review goes to an address at ${r.host}. Enter one and we'll send it.`;
+    const input = h('input', { class: 'ca-field__input', id: 'ca-sr-email', name: 'email', type: 'email', autocomplete: 'email', maxlength: '200', placeholder: `you@${r.host}`, 'aria-describedby': 'ca-sr-email-note' });
+    const trap = h('input', { id: 'ca-sr-email-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    const button = h('button', { type: 'submit', class: 'ca-button', text: 'Send me the full review' });
+    const note = h('p', { class: 'ca-sr__saved', id: 'ca-sr-email-note', role: 'status', 'aria-live': 'polite', text: g.ask ? said(g.ask) : '' });
+    const form = h(
+      'form',
+      { class: 'ca-sr__gate ca-form', novalidate: true },
+      h('div', { class: 'ca-field' }, h('label', { class: 'ca-field__label', for: 'ca-sr-email', text: 'Work email' }), input),
+      h('div', { class: 'ca-form__trap', 'aria-hidden': 'true' }, h('label', { for: 'ca-sr-email-website', text: 'Website' }), trap),
+      h('div', { class: 'ca-sr__save' }, button, note),
+    );
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      note.classList.remove('ca-sr__error');
+      if (!/^\S+@\S+\.\S+$/.test(input.value.trim())) {
+        note.classList.add('ca-sr__error');
+        note.textContent = 'Enter a work email address.';
+        return input.focus();
+      }
+      this.busy(button, true);
+      const res = await this.call('POST', `${PATH}/${this.token}/email`, { email: input.value.trim(), website: trap.value });
+      this.busy(button, false);
+      note.classList.toggle('ca-sr__error', !res.ok || !res.data.ask);
+      note.textContent = res.ok && res.data.ask ? said(res.data.ask) : res.data.error || 'Something went wrong on our end. Try again in a minute.';
+      if (res.ok && res.data.ask && res.data.ask.state !== 'other_domain') input.value = '';
+    });
+    return h(
+      'section',
+      { class: 'ca-sr__block' },
+      h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'The rest' }),
+      h(
+        'div',
+        { class: 'ca-sr__main ca-sr__fields' },
+        h('h3', { class: 'ca-sr__finding', text: `${g.more} more ${g.more === 1 ? 'finding' : 'findings'}` }),
+        h('p', { class: 'ca-sr__text', text: `The rest comes by email. We send the full review to a work address at ${r.host} so it reaches the brand we reviewed.` }),
+        form,
+      ),
+    );
+  }
+
+  /** The site's own booking module, as the contact page has it. Its script is loaded once, when a review reaches its end. */
+  book() {
+    const src = this.dataset.bookSrc;
+    const event = this.dataset.bookEvent;
+    if (!src || !event) return h('p', { class: 'ca-sr__text' }, h('a', { href: '/pages/contact#book-a-call', text: 'Pick a time to talk it through' }));
+    if (!document.querySelector('script[data-ca-book]')) document.head.append(h('script', { src, defer: true, 'data-ca-book': '' }));
+    return h('ca-book', { class: 'ca-book', 'data-title': 'Pick a time to talk it through', 'data-api': this.api, 'data-event': event, 'data-fallback': event, 'data-fallback-height': this.dataset.bookHeight || '700', 'data-section': 'ca-store-review' }, h('div', { class: 'ca-book__body' }, h('p', { class: 'ca-book__muted', text: 'Finding open times…' })));
+  }
+
+  /** How the review ends: the three we'd fix first, what Month One is, and one thing to do. */
+  ending() {
+    const first = (this.review.gate && this.review.gate.fixFirst) || [];
+    return h(
+      'section',
+      { class: 'ca-sr__block ca-sr__ending' },
+      h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'Where we would start' }),
+      h(
+        'div',
+        { class: 'ca-sr__main' },
+        first.length ? h('h3', { class: 'ca-sr__finding', text: first.length === 3 ? "The three we'd fix first" : first.length === 2 ? "The two we'd fix first" : "The one we'd fix first" }) : null,
+        first.length ? h('ol', { class: 'ca-sr__first' }, first.map((f) => h('li', {}, h('span', { class: 'ca-sr__first-title', text: f.title }), f.change ? h('span', { class: 'ca-sr__small', text: f.change }) : null))) : null,
+        h('p', { class: 'ca-sr__text', text: `${first.length ? "That's what Month One is for. " : ''}We connect your store and tools, audit everything and make the first fixes. You end the month with a six-month roadmap and the monthly price. Month One is $6,000. If either of us thinks it isn't a fit, we stop there.` }),
+        this.book(),
+      ),
+    );
+  }
+
+  /** The public view: the score, the findings in order of what they cost (three before the email, all of them from its link), and the ending. */
+  donePublic(title) {
+    const r = this.review;
+    const b = r.browser;
+    const g = r.gate || { unlocked: true, total: r.findings.length, more: 0, fixFirst: [], ask: null };
+    const n = g.total;
+    return h(
+      'div',
+      { class: 'ca-sr__done ca-sr__done--public' },
+      title(n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : b && b.state === 'done' ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.'),
+      g.unlocked && n ? h('p', { class: 'ca-sr__text', text: `The full review of ${r.host}, with every finding ranked by what it costs you.` }) : null,
+      b && b.note ? h('p', { class: 'ca-sr__text ca-sr__notice', text: b.note }) : null,
+      r.score ? this.score(r.score) : null,
+      n ? h('ol', { class: 'ca-sr__findings' }, r.findings.map((f, i) => this.finding(f, null, i + 1))) : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
+      g.more > 0 ? this.gate() : null,
+      this.readings(),
+      this.ending(),
+    );
+  }
+
+  finding(f, saved, number) {
+    if (number) saved = {};
     const pick = (value, label) => h('label', { class: 'ca-sr__pick' }, h('input', { type: 'radio', name: `verdict-${f.id}`, value, checked: saved.verdict === value }), h('span', { text: label }));
     const id = `ca-sr-note-${f.id}`;
     const note = h('input', { class: 'ca-field__input ca-sr__note', id, type: 'text', maxlength: '1000', placeholder: 'Why? (optional)', value: saved.note || '' });
     return h(
       'li',
       { class: 'ca-sr__block', 'data-finding': f.id },
-      h(
-        'div',
-        { class: 'ca-sr__side' },
-        h('fieldset', { class: 'ca-sr__picks' }, h('legend', { class: 'ca-sr-only', text: `Is this right? ${f.title}` }), pick('right', 'Right'), pick('wrong', 'Wrong')),
-        h('div', { class: 'ca-form ca-sr__note-wrap' }, h('label', { class: 'ca-sr-only', for: id, text: `A note on: ${f.title}` }), note),
-      ),
+      // The team's page asks Right or Wrong beside each finding; the public view numbers them.
+      number
+        ? h('p', { class: 'ca-eyebrow ca-sr__side', text: String(number).padStart(2, '0') })
+        : h(
+            'div',
+            { class: 'ca-sr__side' },
+            h('fieldset', { class: 'ca-sr__picks' }, h('legend', { class: 'ca-sr-only', text: `Is this right? ${f.title}` }), pick('right', 'Right'), pick('wrong', 'Wrong')),
+            h('div', { class: 'ca-form ca-sr__note-wrap' }, h('label', { class: 'ca-sr-only', for: id, text: `A note on: ${f.title}` }), note),
+          ),
       h(
         'div',
         { class: 'ca-sr__main' },
