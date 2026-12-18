@@ -648,6 +648,21 @@
     margin: 0;
   }
 
+  .ca-sr__speed-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 7em;
+    gap: 4px 20px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-block-end: 1px solid var(--ca-hairline);
+    font-size: var(--ca-fs-18);
+    letter-spacing: -0.02em;
+  }
+
+  .ca-sr__speed-row .ca-sr__small {
+    margin: 0;
+  }
+
   .ca-sr__notice {
     margin-block-start: 16px;
     padding: 14px 16px;
@@ -697,6 +712,14 @@
 
     .ca-sr__track,
     .ca-sr__area-lost {
+      grid-column: 1 / -1;
+    }
+
+    .ca-sr__speed-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .ca-sr__speed-row .ca-sr__small {
       grid-column: 1 / -1;
     }
   }
