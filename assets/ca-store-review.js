@@ -270,6 +270,7 @@ class CaStoreReview extends HTMLElement {
     const plain = {
       not_shopify: ["This store isn't on Shopify.", h('p', { class: 'ca-sr__text' }, "If you're considering a move, ", h('a', { href: '/products/shopify-migration', text: 'we can show you what that looks like' }), '.')],
       refused: ["This store blocks readers like ours, so there's nothing to review.", null],
+      password: ["This store is behind a password page, so there's nothing to review yet.", h('p', { class: 'ca-sr__text', text: 'Run it again once the store is open.' })],
       failed: ["We couldn't read this store.", h('p', { class: 'ca-sr__text', text: 'Check the address or try again in a minute.' })],
     }[state] || ["We couldn't read this store.", null];
     this.show(h('div', { class: 'ca-sr__plain' }, title(plain[0]), plain[1]), true);
@@ -375,7 +376,7 @@ class CaStoreReview extends HTMLElement {
           'div',
           { class: 'ca-sr__main' },
           h('p', { class: 'ca-sr__text' }, r.pages.flatMap((p, i) => [i ? ', ' : '', safe(p.url) ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.page }) : p.page])),
-          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop, then your menu, your collection list, a made-up address and your blog. We pressed two things: your menu, and the buy button on your best seller, once. We never go to checkout. Not yet checked: how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
+          h('p', { class: 'ca-sr__small', text: browsed ? 'We opened your homepage, a collection and your best seller on a phone and a laptop, then your menu, your collection list, a made-up address and your blog. We pressed two things once each: your menu and the buy button on your best seller. If a pop-up or cookie bar covered the button, we closed or declined it first. If the button opened a chooser, we took the first option. We never type anything and never go to checkout. Not yet checked: how your store behaves for visitors outside the United States.' : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
         ),
       ),
       form,
