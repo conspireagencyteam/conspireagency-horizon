@@ -33,7 +33,36 @@
   </div>
 
   {%- if section.blocks.size > 0 -%}
-    {%- render 'ca-process-carousel', blocks: section.blocks, label: section.settings.eyebrow -%}
+    {%- if section.settings.layout == 'cards' -%}
+      {%- comment -%}
+        Cards (Danny, 2026-12-18, on the migration page: in the carousel "people can't scroll and see
+        them all"): every step visible at once, three across.
+      {%- endcomment -%}
+      {%- liquid
+        assign card_bg = '#ffffff'
+        assign section_bg = section.settings.background_color | downcase
+        if section_bg == '#ffffff' or section_bg == '#fff'
+          assign card_bg = '#f2f2f2'
+        endif
+      -%}
+      <div class="ca-inner">
+        <ol class="ca-process__cards" role="list" style="--ca-process-card: {{ card_bg }};">
+          {%- for block in section.blocks -%}
+            <li class="ca-process__card" {{ block.shopify_attributes }}>
+              <div class="ca-process__card-top">
+                {%- if block.settings.label != blank -%}
+                  <p class="ca-eyebrow ca-process__card-label">{{ block.settings.label }}</p>
+                {%- endif -%}
+                <span class="ca-process__card-n" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+              </div>
+              <p class="ca-process__card-text">{{ block.settings.text }}</p>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    {%- else -%}
+      {%- render 'ca-process-carousel', blocks: section.blocks, label: section.settings.eyebrow -%}
+    {%- endif -%}
   {%- endif -%}
 </div>
 
@@ -52,9 +81,69 @@
     margin-block-end: 0;
   }
 
+  .ca-process__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ca-process__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 56px;
+    min-height: 280px;
+    padding: 32px;
+    background-color: var(--ca-process-card, #ffffff);
+  }
+
+  .ca-process__card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block-end: 16px;
+    border-block-end: 1px solid var(--ca-hairline-strong);
+  }
+
+  .ca-process__card-n {
+    font-family: var(--font-h6--family);
+    font-size: var(--font-h6--size);
+    letter-spacing: var(--font-h6--letter-spacing);
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  .ca-process__card-text {
+    margin: 0;
+    font-size: var(--ca-fs-24);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+
   @media screen and (max-width: 989px) {
     .ca-process__intro {
       margin-block-end: 48px;
+    }
+
+    .ca-process__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-process__cards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .ca-process__card {
+      gap: 32px;
+      min-height: 0;
+      padding: 24px;
     }
   }
 {% endstylesheet %}
@@ -75,6 +164,7 @@
     },
     { "type": "select", "id": "heading_tag", "label": "Heading tag", "options": [ { "value": "div", "label": "None (div)" }, { "value": "h2", "label": "H2" } ], "default": "div" },
     { "type": "paragraph", "content": "Steps added here show as a carousel under the statement. To place the carousel elsewhere on the page, use the Process carousel section instead." },
+    { "type": "select", "id": "layout", "label": "Steps shown as", "options": [ { "value": "carousel", "label": "Carousel" }, { "value": "cards", "label": "Cards, all visible" } ], "default": "carousel" },
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "background_color", "label": "t:settings.background", "default": "#f2f2f2" },
     { "type": "color", "id": "text_color", "label": "t:settings.text" },
