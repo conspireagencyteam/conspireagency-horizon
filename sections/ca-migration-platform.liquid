@@ -13,11 +13,21 @@
 {%- liquid
   assign anchor = section.settings.anchor_id | strip | handleize
   assign items = section.settings.items | newline_to_br | split: '<br />'
+  assign feature = false
+  if section.settings.layout == 'feature'
+    assign feature = true
+  endif
+  assign nav_lines = section.settings.nav | newline_to_br | split: '<br />'
+  assign card_bg = '#ffffff'
+  assign section_bg = section.settings.background_color | downcase
+  if section_bg == '#ffffff' or section_bg == '#fff'
+    assign card_bg = '#f2f2f2'
+  endif
 -%}
 
 <div
-  class="ca-mig spacing-style color-custom-{{ section.id }}{% render 'ca-invert', color: section.settings.background_color %}"
-  style="{% render 'spacing-style', settings: section.settings %}"
+  class="ca-mig{% if feature %} ca-mig--feature{% endif %} spacing-style color-custom-{{ section.id }}{% render 'ca-invert', color: section.settings.background_color %}"
+  style="{% render 'spacing-style', settings: section.settings %}{% if feature %} --ca-mig-card: {{ card_bg }};{% endif %}"
   {% if anchor != blank %}id="{{ anchor }}"{% endif %}
 >
   {%- render 'contrast-override',
@@ -26,13 +36,44 @@
     section_id: section.id
   -%}
   <div class="ca-inner">
-    {%- render 'ca-intro',
-      eyebrow: section.settings.eyebrow,
-      heading: section.settings.heading,
-      start: 5,
-      size: 'xl',
-      class: 'ca-mig__intro'
-    -%}
+    {%- if feature -%}
+      {%- comment -%}
+        Feature layout (Danny, 2026-12-18: "the individual platform mentions could be styled better"):
+        the platforms as a row of pills that jump between the blocks, the platform as a full-size
+        heading, and the checklist in a panel.
+      {%- endcomment -%}
+      {%- if section.settings.nav != blank -%}
+        <nav class="ca-mig__nav" aria-label="{{ section.settings.nav_label | default: 'Platforms we move stores from' | escape }}">
+          {%- for line in nav_lines -%}
+            {%- liquid
+              assign parts = line | split: '|'
+              assign nav_text = parts[0] | strip
+              assign nav_href = parts[1] | strip
+              assign nav_anchor = nav_href | remove: '#' | handleize
+            -%}
+            {%- if nav_text != blank and nav_href != blank -%}
+              <a class="ca-pill ca-mig__pill{% if nav_anchor == anchor %} is-current{% endif %}" href="{{ nav_href }}"{% if nav_anchor == anchor %} aria-current="true"{% endif %}>{{ nav_text }}</a>
+            {%- endif -%}
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+      <div class="ca-mig__head">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="ca-eyebrow ca-mig__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="ca-mig__h2">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      {%- render 'ca-intro',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        start: 5,
+        size: 'xl',
+        class: 'ca-mig__intro'
+      -%}
+    {%- endif -%}
 
     <div class="ca-mig__cols">
       <div class="ca-mig__text">
@@ -148,6 +189,68 @@
     color: var(--color-background);
   }
 
+  /* Feature layout */
+  .ca-mig__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block-end: 48px;
+  }
+
+  .ca-mig__pill {
+    min-height: 42px;
+    font-size: var(--ca-fs-18);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ca-mig__pill:hover {
+    border-color: rgb(var(--color-foreground-rgb));
+  }
+
+  .ca-mig__pill.is-current {
+    border-color: rgb(var(--color-foreground-rgb));
+    background-color: rgb(var(--color-foreground-rgb));
+    color: var(--color-background);
+  }
+
+  .ca-mig__eyebrow {
+    margin-block-end: 16px;
+  }
+
+  .ca-mig__h2 {
+    max-width: 26ch;
+    margin: 0;
+    font-size: var(--ca-fs-48);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .ca-mig__h2 strong {
+    font-weight: inherit;
+  }
+
+  .ca-mig--feature .ca-mig__cols {
+    align-items: start;
+    margin-block-start: 56px;
+  }
+
+  .ca-mig--feature .ca-mig__col {
+    padding: 32px;
+    background-color: var(--ca-mig-card, #f2f2f2);
+  }
+
+  .ca-mig--feature .ca-mig__list {
+    border-block-start: 1px solid var(--ca-hairline-strong);
+  }
+
+  .ca-mig--feature .ca-mig__item:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
   @media screen and (max-width: 989px) {
     .ca-mig__text {
       grid-column: 1 / span 8;
@@ -159,9 +262,19 @@
   }
 
   @media screen and (max-width: 749px) {
-    .ca-mig__cols {
+    .ca-mig__cols,
+    .ca-mig--feature .ca-mig__cols {
       margin-block-start: 32px;
       row-gap: 32px;
+    }
+
+    .ca-mig__nav {
+      gap: 8px;
+      margin-block-end: 32px;
+    }
+
+    .ca-mig--feature .ca-mig__col {
+      padding: 24px;
     }
 
     .ca-mig__text,
@@ -179,6 +292,8 @@
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
     { "type": "text", "id": "anchor_id", "label": "Anchor id", "info": "Optional. Lets links jump to this block, as #woocommerce." },
+    { "type": "select", "id": "layout", "label": "Layout", "options": [ { "value": "classic", "label": "Classic" }, { "value": "feature", "label": "Feature: large heading, checklist in a panel" } ], "default": "classic" },
+    { "type": "textarea", "id": "nav", "label": "Platform links (feature layout)", "info": "One per line, as: WooCommerce | #woocommerce. The link matching this block's anchor is shown filled." },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Migrate from" },
     { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Rendered as an H2. Bold the words to emphasise; the rest is shown muted.", "default": "<strong>WooCommerce to Shopify</strong>" },
     { "type": "richtext", "id": "text", "label": "Text" },
