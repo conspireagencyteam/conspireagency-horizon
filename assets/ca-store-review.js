@@ -86,6 +86,9 @@ class CaStoreReview extends HTMLElement {
     const key = query.get('key');
     if (linked && /^[a-f0-9]{64}$/.test(linked)) {
       this.key = key && /^[a-f0-9]{32}$/.test(key) ? key : null;
+      // The page is presenting a review that is already done, so it does not ask for an address (Danny, 2026-12-18).
+      this.linked = true;
+      this.classList.add('ca-sr--presented');
       this.open({ token: linked });
       return;
     }
@@ -170,7 +173,12 @@ class CaStoreReview extends HTMLElement {
     const run = (this.run = {});
     const res = await this.call('GET', `${PATH}/${last.token}${this.query()}`);
     if (this.run !== run) return;
-    if (!res.ok || !res.data.review) return this.error('That review has expired. Enter the store again.');
+    if (!res.ok || !res.data.review) {
+      // Nothing to present after all: the page is its usual self again, with the address bar.
+      this.linked = false;
+      this.classList.remove('ca-sr--presented');
+      return this.error('That review has expired. Enter the store again.');
+    }
     this.token = last.token;
     this.review = res.data.review;
     this.querySelector('[data-last]').hidden = true;
@@ -300,7 +308,7 @@ class CaStoreReview extends HTMLElement {
   }
 
   /** The number, and under it each area with what cost it points. */
-  score(score) {
+  score(score, covered) {
     const row = (a) =>
       h(
         'li',
@@ -309,7 +317,7 @@ class CaStoreReview extends HTMLElement {
         h('span', { class: 'ca-sr__area-score', text: a.score === null ? (a.thin ? 'One check' : 'Not measured') : String(a.score) }),
         h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: 'ca-sr__fill', style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
         // Before the email the public view counts what cost an area its points; the names come with the full review.
-        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.found ? `${a.found} ${a.found === 1 ? 'finding' : 'findings'}.` : a.score === null && !a.thin ? '' : 'Nothing found.' }),
+        h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.found ? `${a.found} ${a.found === 1 ? 'finding' : 'findings'}.` : a.score === null && !a.thin ? '' : a.checked && a.checks && a.checked < a.checks ? `No issues found in the ${a.checked} of ${a.checks} checks we could run.` : 'No issues found.' }),
       );
     return h(
       'section',
@@ -320,7 +328,9 @@ class CaStoreReview extends HTMLElement {
         { class: 'ca-sr__main' },
         score.total === null
           ? h('p', { class: 'ca-sr__text', text: "We couldn't measure enough of this store to stand behind a number." })
-          : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
+          : covered
+            ? null
+            : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
         score.total === null ? null : h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
         score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
         h('p', { class: 'ca-sr__small', text: this.review.gate && !this.review.gate.unlocked && this.review.gate.more ? 'Every point comes from what we measured on your pages. The three findings that cost you the most are below.' : 'Every point is based on what we measured on your pages. The list is below.' }),
@@ -511,23 +521,58 @@ class CaStoreReview extends HTMLElement {
     );
   }
 
+  /**
+   * The top of the public view: the store's own homepage as the review saw it, on a laptop with the phone beside it,
+   * next to the store's name, the count and the score. Null when the browser took no picture of the homepage.
+   */
+  cover(title, text, note) {
+    const r = this.review;
+    const shots = (r.browser && r.browser.shots) || [];
+    // The first screen without a pop-up over it where the review has one, else as it opened.
+    const shot = (device) => shots.find((s) => s.key === `home-${device}-clear`) || shots.find((s) => s.key === `home-${device}`);
+    const desk = shot('desktop');
+    const phone = shot('phone');
+    if (!desk && !phone) return null;
+    const frame = (s) => {
+      const where = s.device === 'phone' ? 'on a phone' : 'on a laptop';
+      return h('span', { class: `ca-sr__frame ca-sr__frame--${s.device}` }, h('img', { src: s.src, width: s.w, height: s.h, decoding: 'async', alt: `The homepage of ${r.host} ${where}, as our review opened it` }));
+    };
+    return h(
+      'div',
+      { class: 'ca-sr__cover' },
+      h(
+        'div',
+        { class: 'ca-sr__cover-text' },
+        title(text),
+        note ? h('p', { class: 'ca-sr__text', text: note }) : null,
+        r.score && r.score.total !== null ? h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(r.score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })) : null,
+      ),
+      h('div', { class: `ca-sr__cover-shots${desk && phone ? '' : ' ca-sr__cover-shots--one'}` }, desk ? frame(desk) : null, phone ? frame(phone) : null),
+    );
+  }
+
   /** The public view: the score, the findings in order of what they cost (three before the email, all of them from its link), and the ending. */
   donePublic(title) {
     const r = this.review;
     const b = r.browser;
     const g = r.gate || { unlocked: true, total: r.findings.length, more: 0, fixFirst: [], ask: null };
     const n = g.total;
+    const heading = n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : b && b.state === 'done' ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.';
+    const full = g.unlocked && n ? `The full review of ${r.host}, with every finding ranked by what it costs you.` : null;
+    const cover = this.cover(title, heading, full);
     return h(
       'div',
       { class: 'ca-sr__done ca-sr__done--public' },
-      title(n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : b && b.state === 'done' ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.'),
-      g.unlocked && n ? h('p', { class: 'ca-sr__text', text: `The full review of ${r.host}, with every finding ranked by what it costs you.` }) : null,
+      cover || title(heading),
+      !cover && full ? h('p', { class: 'ca-sr__text', text: full }) : null,
       b && b.note ? h('p', { class: 'ca-sr__text ca-sr__notice', text: b.note }) : null,
-      r.score ? this.score(r.score) : null,
+      r.score ? this.score(r.score, Boolean(cover)) : null,
       n ? h('ol', { class: 'ca-sr__findings' }, r.findings.map((f, i) => this.finding(f, null, i + 1))) : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
       g.more > 0 ? this.gate() : null,
       this.readings(),
       this.ending(),
+      // A review opened from its link has no address bar above it: the way to another store is here, at the very end.
+      this.linked ? h('p', { class: 'ca-sr__small ca-sr__another' }, h('a', { href: window.location.pathname, text: 'Review another store' })) : null,
     );
   }
 

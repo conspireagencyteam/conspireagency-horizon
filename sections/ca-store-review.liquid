@@ -426,6 +426,64 @@
     color: var(--ca-muted);
   }
 
+  /* A review opened from its link presents that review: no heading, no address bar. */
+  .ca-sr--presented > .ca-sr__h1,
+  .ca-sr--presented > .ca-sr__lede,
+  .ca-sr--presented > .ca-sr__start {
+    display: none;
+  }
+
+  .ca-sr--presented > .ca-sr__panel {
+    margin-block-start: 0;
+  }
+
+  /* The top of the public view: the store's homepage as we saw it, beside its name, the count and the score. */
+  .ca-sr__cover {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: end;
+    padding-bottom: 48px;
+  }
+
+  .ca-sr__cover-text .ca-sr__total {
+    margin-top: 24px;
+  }
+
+  .ca-sr__cover-shots {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: end;
+  }
+
+  .ca-sr__cover-shots--one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Flat and square-edged here: the captures are the picture, not a drawing of a device. */
+  .ca-sr__cover-shots .ca-sr__frame {
+    border-radius: 0;
+  }
+
+  .ca-sr__cover-shots .ca-sr__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ca-sr__another {
+    margin-top: 32px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-sr__cover {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding-bottom: 32px;
+    }
+  }
+
   /* The public view: the email field, the three to fix first, the booking module. */
   .ca-sr__gate {
     display: grid;
