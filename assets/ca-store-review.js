@@ -333,7 +333,7 @@ class CaStoreReview extends HTMLElement {
             : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
         score.total === null ? null : h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
         score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
-        h('p', { class: 'ca-sr__small', text: this.review.gate && !this.review.gate.unlocked && this.review.gate.more ? 'Every point comes from what we measured on your pages. The three findings that cost you the most are below.' : 'Every point is based on what we measured on your pages. The list is below.' }),
+        h('p', { class: 'ca-sr__small', text: this.review.gate && !this.review.gate.unlocked && this.review.gate.more ? "Every point comes from what we measured on your pages. The three findings we'd look at first are below." : 'Every point is based on what we measured on your pages. The list is below.' }),
       ),
     );
   }
@@ -558,7 +558,7 @@ class CaStoreReview extends HTMLElement {
     const g = r.gate || { unlocked: true, total: r.findings.length, more: 0, fixFirst: [], ask: null };
     const n = g.total;
     const heading = n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : b && b.state === 'done' ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.';
-    const full = g.unlocked && n ? `The full review of ${r.host}, with every finding ranked by what it costs you.` : null;
+    const full = g.unlocked && n ? `The full review of ${r.host}, with every finding ranked by what we'd fix first.` : null;
     const cover = this.cover(title, heading, full);
     return h(
       'div',
