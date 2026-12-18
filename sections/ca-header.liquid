@@ -198,9 +198,15 @@
                 {%- if mega_block.type == 'services_mega' -%}
                   <li><a href="{{ mega_block.settings.s2_url | default: '/products/shopify-fractional-teams' }}">{{ mega_block.settings.s2_title | default: 'Fractional Shopify Teams' }}</a></li>
                   <li><a href="{{ mega_block.settings.s1_url | default: '/products/shopify-websites' }}">{{ mega_block.settings.s1_title | default: 'Shopify Website Builds' }}</a></li>
-                  {%- if mega_block.settings.s3_title != blank -%}
-                    <li><a href="{{ mega_block.settings.s3_url | default: '/pages/ai' }}">{{ mega_block.settings.s3_title }}</a></li>
-                  {%- endif -%}
+                  {%- for n in (3..4) -%}
+                    {%- liquid
+                      assign title_key = 's' | append: n | append: '_title'
+                      assign url_key = 's' | append: n | append: '_url'
+                    -%}
+                    {%- if mega_block.settings[title_key] != blank -%}
+                      <li><a href="{{ mega_block.settings[url_key] | default: '/' }}">{{ mega_block.settings[title_key] }}</a></li>
+                    {%- endif -%}
+                  {%- endfor -%}
                   {%- comment -%} Conspire Agency: specialty areas (i1..i5) collapse into a disclosure on the drawer. {%- endcomment -%}
                   {%- assign has_specialty = false -%}
                   {%- for i in (1..6) -%}
@@ -1316,6 +1322,22 @@
           "type": "url",
           "id": "s3_url",
           "label": "Service 3 link"
+        },
+        {
+          "type": "text",
+          "id": "s4_title",
+          "label": "Service 4 title",
+          "info": "Optional."
+        },
+        {
+          "type": "text",
+          "id": "s4_desc",
+          "label": "Service 4 description"
+        },
+        {
+          "type": "url",
+          "id": "s4_url",
+          "label": "Service 4 link"
         },
         {
           "type": "header",

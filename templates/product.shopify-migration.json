@@ -10,7 +10,7 @@
         "help": "A few seconds, and no email needed. We only read what any visitor can see.",
         "book_link": "#book-a-call",
         "api_base": "https://projects.conspireagency.com",
-        "background_color": "#f2f2f2",
+        "background_color": "#ffffff",
         "text_color": "",
         "padding-block-start": 80,
         "padding-block-end": 80
