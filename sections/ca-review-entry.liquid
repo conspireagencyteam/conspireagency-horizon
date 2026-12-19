@@ -1,0 +1,67 @@
+{%- comment -%}
+  ca-review-entry.liquid: a quiet band that offers the store review: one line, the address bar, and
+  nothing else. Built to sit second on the homepage, under the hero's client pictures.
+
+  The field is snippets/ca-review-entry.liquid: a plain GET form to the review page, which starts
+  the review on arrival. This section loads no script and none of the review's own code.
+{%- endcomment -%}
+
+<div
+  class="ca-rev spacing-style color-custom-{{ section.id }}{% render 'ca-invert', color: section.settings.background_color %}{% if section.settings.rule %} ca-rev--rule{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  {% render 'contrast-override',
+    background_color: section.settings.background_color,
+    text_color: section.settings.text_color,
+    section_id: section.id
+  %}
+  <div class="ca-inner">
+    <div class="ca-rev__inner">
+      {%- liquid
+        assign entry_id = 'ca-re-' | append: section.id
+        render 'ca-review-entry', id: entry_id, label: section.settings.label, button_label: section.settings.button_label, help: section.settings.help, action: section.settings.action, layout: 'row'
+      -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .ca-rev {
+    background-color: var(--color-background);
+  }
+
+  /* A hairline closes the band when the next section has the same background. */
+  .ca-rev--rule .ca-rev__inner {
+    padding-block-end: var(--ca-rev-rule-gap, 56px);
+    border-block-end: 1px solid var(--ca-hairline-strong);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ca-rev--rule .ca-rev__inner {
+      padding-block-end: 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Store review field",
+  "tag": "section",
+  "class": "ca-review-entry-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "label", "label": "Line beside the field", "default": "See what we'd fix in your store" },
+    { "type": "text", "id": "help", "label": "Small line under it" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Review my store" },
+    { "type": "url", "id": "action", "label": "Review page", "info": "Leave empty for /pages/store-review." },
+    { "type": "checkbox", "id": "rule", "label": "Hairline under the band", "default": false, "info": "For when the next section has the same background." },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "t:settings.background" },
+    { "type": "color", "id": "text_color", "label": "t:settings.text" },
+    { "type": "header", "content": "t:content.padding" },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 56 }
+  ],
+  "presets": [{ "name": "Store review field", "category": "Conspire" }]
+}
+{% endschema %}
