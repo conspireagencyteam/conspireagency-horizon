@@ -54,7 +54,7 @@
   style="{% render 'spacing-style', settings: section.settings %}"
 >
   {%- if has_intro -%}
-    <div class="ca-hero__top">
+    <div class="ca-hero__top{% if section.settings.review_entry %} ca-hero__top--entry{% endif %}">
       <div class="ca-hero__intro">
         {%- comment -%}
           SEO heading: when set, the keyword line is the page H1, styled as a small
@@ -91,6 +91,20 @@
           {%- endif -%}
         {%- endif -%}
       </div>
+      {%- if section.settings.review_entry -%}
+        {%- comment -%}
+          The store review's address field, kept quiet: a small bar under the heading and nothing
+          beside it (Danny, 2026-12-19: "an input to the hero below the headline ... low key", then
+          "it should just be the input field no text to the side"). A plain form to the review page;
+          nothing of the review loads here.
+        {%- endcomment -%}
+        <div class="ca-hero__entry">
+          {%- liquid
+            assign entry_id = 'ca-re-' | append: section.id
+            render 'ca-review-entry', id: entry_id, label: section.settings.review_label, button_label: section.settings.review_button
+          -%}
+        </div>
+      {%- endif -%}
     </div>
   {%- endif -%}
 
@@ -216,9 +230,34 @@
     align-self: flex-start;
   }
 
+  /* With the store review field: the heading and the aside keep their row, the field has the next one. */
+  .ca-hero__top--entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 448px;
+    grid-template-areas: "intro aside" "entry entry";
+    gap: 36px 40px;
+  }
+
+  .ca-hero__top--entry .ca-hero__intro {
+    grid-area: intro;
+  }
+
+  .ca-hero__top--entry .ca-hero__aside {
+    grid-area: aside;
+  }
+
+  .ca-hero__entry {
+    grid-area: entry;
+    width: 100%;
+  }
+
   @media screen and (max-width: 749px) {
     .ca-hero {
       gap: 40px;
+    }
+
+    .ca-hero__top--entry {
+      display: flex;
     }
 
     .ca-hero__top {
@@ -413,6 +452,31 @@
       "default": "{{ settings.color_palette.background }}",
       "alpha": true,
       "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Store review field",
+      "info": "A small address bar under the heading that opens the store review. Off everywhere but the homepage."
+    },
+    {
+      "type": "checkbox",
+      "id": "review_entry",
+      "label": "Show the store review field",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "review_button",
+      "label": "Button label",
+      "default": "Review my store",
+      "visible_if": "{{ section.settings.review_entry }}"
+    },
+    {
+      "type": "text",
+      "id": "review_label",
+      "label": "Field name for screen readers",
+      "default": "Your store address",
+      "visible_if": "{{ section.settings.review_entry }}"
     },
     {
       "type": "header",

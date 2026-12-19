@@ -1,0 +1,148 @@
+{%- comment -%}
+  ca-review-entry.liquid: the address field in the homepage hero that sends a visitor to the store review.
+
+  A plain GET form and no script: /pages/store-review?store=<address> starts the review on arrival
+  (assets/ca-store-review.js reads `store`), so the page that carries this field loads nothing of the
+  review's. The bar is the same browser address bar as on the review and migration pages (Danny,
+  2026-12-17: it has to read as a place to type a website), smaller.
+
+  Nothing sits beside it (Danny, 2026-12-19: "it should just be the input field no text to the side"):
+  the button says what the field does, at every width. The field's name is for screen readers only.
+
+  The globe and https:// are a second <label> for the field with nothing in it for a screen reader,
+  so a click on them starts typing without a script.
+
+  @param {string} id - unique id for the input
+  @param {string} [label] - the field's name, for screen readers
+  @param {string} [button_label] - default "Review my store"
+  @param {string} [action] - default /pages/store-review
+{%- endcomment -%}
+{%- liquid
+  assign re_label = label | default: 'Your store address'
+  assign re_button = button_label | default: 'Review my store'
+  assign re_action = action | default: '/pages/store-review'
+-%}
+<form class="ca-re" action="{{ re_action }}" method="get">
+  <label class="ca-sr-only" for="{{ id }}">{{ re_label }}</label>
+  <div class="ca-re__bar">
+    <label class="ca-re__lead" for="{{ id }}">
+      <svg class="ca-re__globe" aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" focusable="false"><circle cx="11" cy="11" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 11h16.5M11 2.75c2.2 2.3 3.3 5 3.3 8.25s-1.1 5.95-3.3 8.25c-2.2-2.3-3.3-5-3.3-8.25s1.1-5.95 3.3-8.25Z" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="ca-re__scheme" aria-hidden="true">https://</span>
+    </label>
+    <input
+      class="ca-re__input"
+      id="{{ id }}"
+      name="store"
+      type="text"
+      inputmode="url"
+      autocomplete="url"
+      autocapitalize="off"
+      spellcheck="false"
+      maxlength="300"
+      placeholder="yourbrand.com"
+      required
+    >
+    <button type="submit" class="ca-button">{{ re_button }}</button>
+  </div>
+</form>
+
+{% stylesheet %}
+  .ca-re {
+    display: block;
+    margin: 0;
+  }
+
+  .ca-re__bar {
+    display: flex;
+    align-items: center;
+    max-width: 540px;
+    min-height: 56px;
+    padding: 5px 5px 5px 0;
+    border: 2px solid rgb(var(--color-foreground-rgb));
+    border-radius: 100px;
+    background-color: #ffffff;
+    color: #0d110d;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .ca-re__bar:hover {
+    box-shadow: 0 0 0 4px rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  .ca-re__bar:focus-within {
+    box-shadow: 0 0 0 4px rgb(var(--color-foreground-rgb) / 0.2);
+  }
+
+  .ca-re__lead {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    align-self: stretch;
+    gap: 10px;
+    padding-inline-start: 18px;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    cursor: text;
+  }
+
+  .ca-re__globe {
+    flex: 0 0 auto;
+  }
+
+  .ca-re__scheme {
+    color: rgb(13 17 13 / 0.6);
+  }
+
+  .ca-re .ca-re__input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0 12px 0 2px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    appearance: none;
+  }
+
+  .ca-re .ca-re__input::placeholder {
+    color: rgb(13 17 13 / 0.45);
+    opacity: 1;
+  }
+
+  .ca-re__bar .ca-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* On a phone the bar keeps to the address and the button, which keeps its words: the globe and
+     https:// make room for them. The field stays at 16px so the page does not zoom on focus. */
+  @media screen and (max-width: 749px) {
+    .ca-re__bar {
+      max-width: none;
+    }
+
+    .ca-re__globe,
+    .ca-re__scheme {
+      display: none;
+    }
+
+    .ca-re .ca-re__input {
+      padding-inline: 0 8px;
+      font-size: 1rem;
+    }
+
+    .ca-re__bar button.ca-button {
+      gap: 10px;
+      padding-inline-start: 14px;
+      font-size: 1rem;
+    }
+  }
+{% endstylesheet %}

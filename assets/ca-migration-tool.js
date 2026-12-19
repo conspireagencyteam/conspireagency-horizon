@@ -86,6 +86,18 @@ class CaMigrationTool extends HTMLElement {
       e.preventDefault();
       this.start();
     });
+    // An address passed in (`?store=`, from the store review when the store is not on Shopify): the plan starts on
+    // arrival. The address leaves the page's own address at once, so a reload cannot start a second plan.
+    const query = new URLSearchParams(window.location.search);
+    const store = (query.get('store') || '').replace(/^\s*https?:\/\//i, '').trim().slice(0, 300);
+    if (store) {
+      query.delete('store');
+      const rest = query.toString();
+      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+      field.value = store;
+      this.start();
+      return;
+    }
     this.resume();
   }
 
@@ -346,7 +358,7 @@ class CaMigrationTool extends HTMLElement {
 
   onShopify(opts) {
     this.track('on_shopify');
-    this.show(h('div', { class: 'ca-mt__plain' }, this.head(this.host, "You're already on Shopify.", "There's nothing to move. If your question is about the store itself, we can talk it through on a call."), h('div', { class: 'ca-mt__nav' }, this.bookLink())), { ...opts, focus: '.ca-mt__title' });
+    this.show(h('div', { class: 'ca-mt__plain' }, this.head(this.host, "You're already on Shopify.", "There's nothing to move. Instead, we can show you what we'd fix in your store or talk it through on a call."), h('div', { class: 'ca-mt__nav' }, h('a', { class: 'button size-style', href: `/pages/store-review?store=${encodeURIComponent(this.host)}`, text: 'Review my store' }), h('a', { class: 'button-secondary size-style', href: this.dataset.book || '#book-a-call', text: 'Book a call' }))), { ...opts, focus: '.ca-mt__title' });
   }
 
   async plan(opts = {}) {

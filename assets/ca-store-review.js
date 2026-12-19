@@ -92,7 +92,37 @@ class CaStoreReview extends HTMLElement {
       this.open({ token: linked });
       return;
     }
+    // An address passed in (`?store=`, from the field on the homepage): the review starts on arrival.
+    const store = (query.get('store') || '').replace(/^\s*https?:\/\//i, '').trim().slice(0, 300);
+    if (store) return this.arrive(store, query);
     this.offerLast();
+  }
+
+  /**
+   * The visitor already typed the address somewhere else, so the page does not ask for it again: it presents the
+   * review as it runs. The address leaves the page's own address at once, so a reload or the back button cannot run
+   * the review a second time. If the address cannot be read as one, the heading and the address bar come back with
+   * the error under them.
+   */
+  async arrive(store, query) {
+    query.delete('store');
+    const rest = query.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+    this.input.value = store;
+    this.arrived = true;
+    this.linked = true;
+    this.classList.add('ca-sr--presented');
+    await this.start();
+    if (!this.token) {
+      this.unpresent();
+      this.input.focus();
+    }
+  }
+
+  unpresent() {
+    this.arrived = false;
+    this.linked = false;
+    this.classList.remove('ca-sr--presented');
   }
 
   /** What every read asks for: the public view when previewed, and the key from an emailed link. */
@@ -317,12 +347,15 @@ class CaStoreReview extends HTMLElement {
     const title = (text) => h('header', {}, h('p', { class: 'ca-eyebrow', text: host }), h('h2', { class: 'ca-sr__title', tabindex: '-1', text }));
     if (state === 'done') return this.show(this.review.mode === 'public' ? this.donePublic(title) : this.done(title), true);
     const plain = {
-      not_shopify: ["This store isn't on Shopify.", h('p', { class: 'ca-sr__text' }, "If you're considering a move, ", h('a', { href: '/products/shopify-migration', text: 'we can show you what that looks like' }), '.')],
+      // The address goes with the link, so the migration plan starts without asking for it again.
+      not_shopify: ["This store isn't on Shopify.", h('p', { class: 'ca-sr__text' }, "If you're considering a move, ", h('a', { href: `/products/shopify-migration?store=${encodeURIComponent(host)}`, text: 'we can show you what that looks like' }), '.')],
       refused: ["This store blocks readers like ours, so there's nothing to review.", null],
       password: ["This store is behind a password page, so there's nothing to review yet.", h('p', { class: 'ca-sr__text', text: 'Run it again once the store is open.' })],
       failed: ["We couldn't read this store.", h('p', { class: 'ca-sr__text', text: 'Check the address or try again in a minute.' })],
     }[state] || ["We couldn't read this store.", null];
-    this.show(h('div', { class: 'ca-sr__plain' }, title(plain[0]), plain[1]), true);
+    // Arrived with an address and nothing to present: the address bar is not on the page, so a link leads back to it.
+    const again = this.arrived ? h('p', { class: 'ca-sr__small ca-sr__another' }, h('a', { href: window.location.pathname, text: 'Review another store' })) : null;
+    this.show(h('div', { class: 'ca-sr__plain' }, title(plain[0]), plain[1], again), true);
   }
 
   /** The number, and under it each area with what cost it points. */
