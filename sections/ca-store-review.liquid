@@ -808,6 +808,22 @@
     .ca-sr__findings .ca-sr__main {
       order: -1;
     }
+
+    /* The public view numbers its findings, so there the number leads: under the finding it read as
+       the number of the next one. */
+    .ca-sr__done--public .ca-sr__findings .ca-sr__main {
+      order: 0;
+    }
+
+    .ca-sr__done--public .ca-sr__findings .ca-sr__block {
+      row-gap: 12px;
+    }
+
+    /* A finding with no picture ended on its evidence's rule, 40px above the next finding's own. */
+    .ca-sr__done--public .ca-sr__findings .ca-sr__evidence:last-child li:last-child {
+      border-block-end: 0;
+      padding-block-end: 0;
+    }
   }
 
   @media screen and (max-width: 989px) {
@@ -871,16 +887,138 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* The pages we opened: two phone pictures to a row with their tops level, a laptop picture the
+       full width, and no half-empty row where a lone phone picture meets a laptop one. */
     .ca-sr__shots {
-      gap: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      gap: 24px 16px;
+      align-items: start;
     }
 
     .ca-sr__picture--phone {
-      width: calc(50% - 8px);
+      width: auto;
     }
 
     .ca-sr__picture--desktop {
-      width: 100%;
+      grid-column: 1 / -1;
+      width: auto;
+    }
+
+    /* Watching it work on a phone: the pictures are one row above the steps that scrolls sideways,
+       so the pages are seen arriving. Under the steps they were two screens down. The script keeps
+       the newest in view. */
+    .ca-sr__live-cols {
+      gap: 32px;
+      margin-block-start: 24px;
+    }
+
+    .ca-sr__live .ca-sr__shots {
+      order: -1;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 12px;
+      margin-inline: calc(-1 * var(--page-margin, 24px));
+      padding-inline: var(--page-margin, 24px);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .ca-sr__live .ca-sr__shots::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ca-sr__live .ca-sr__shots:empty {
+      display: none;
+    }
+
+    /* Each picture is as wide as its page at this height, and its caption wraps under it. */
+    .ca-sr__live .ca-sr__picture {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: min-content;
+      width: auto;
+    }
+
+    .ca-sr__live .ca-sr__frame img {
+      width: auto;
+      max-width: none;
+      height: 200px;
+    }
+
+    .ca-sr__live .ca-sr__frame--phone {
+      border-radius: 12px;
+    }
+
+    .ca-sr__live .ca-sr__picture .ca-sr__small {
+      font-size: 0.875rem;
+      line-height: 1.35;
+    }
+
+    /* The cover's own space under the pictures doubled the gap before the score. */
+    .ca-sr__cover {
+      padding-bottom: 0;
+    }
+
+    .ca-sr__fields {
+      gap: 24px;
+    }
+
+    .ca-sr__fields > .ca-sr__finding {
+      margin-block-end: 0;
+    }
+
+    /* Things to tap are 44px or more: fields, buttons, the Right and Wrong marks, lone links. */
+    .ca-sr .ca-form .ca-field__input:not(textarea) {
+      min-height: 48px;
+    }
+
+    .ca-sr__save .ca-button {
+      flex: 1 1 100%;
+      justify-content: space-between;
+      min-height: 48px;
+      padding-inline-start: 20px;
+    }
+
+    .ca-sr__pick span {
+      min-height: 44px;
+    }
+
+    .ca-sr__evidence li > a {
+      justify-self: start;
+      margin-block: -11px;
+      padding-block: 11px;
+    }
+
+    .ca-sr__another a,
+    .ca-sr__book a,
+    .ca-sr__start .ca-sr__link {
+      display: inline-block;
+      margin-block: -12px;
+      padding-block: 12px;
+    }
+
+    /* The booking module is on the page here, not in a card: its edges are the text's edges, and
+       its row of days runs to the edges of the screen. */
+    .ca-sr__ending .ca-book .ca-book__body {
+      padding: 0;
+    }
+
+    .ca-sr__ending .ca-book .ca-book__days {
+      margin-inline: calc(-1 * var(--page-margin, 24px));
+      padding-inline: var(--page-margin, 24px);
+      scroll-padding-inline: var(--page-margin, 24px);
+    }
+
+    /* The header's floating "Get in touch" pill steps aside while the steps of a review at work,
+       the email field or the booking module are on screen (ca-store-review.js sets the attribute):
+       it sat on top of them. */
+    body[data-ca-sr-own-cta] [data-ca-header-float] {
+      opacity: 0 !important;
+      visibility: hidden !important;
     }
   }
 {% endstylesheet %}

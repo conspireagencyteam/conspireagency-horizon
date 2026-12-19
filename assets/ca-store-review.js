@@ -106,6 +106,8 @@ class CaStoreReview extends HTMLElement {
 
   disconnectedCallback() {
     clearTimeout(this.timer);
+    if (this.aside) this.aside.disconnect();
+    document.body.removeAttribute('data-ca-sr-own-cta');
   }
 
   async call(method, path, body) {
@@ -264,15 +266,21 @@ class CaStoreReview extends HTMLElement {
           ? `${b.ahead === 1 ? 'One review is' : `${b.ahead} reviews are`} ahead of yours. Each takes about a minute.`
           : 'Starting a browser on your store.'
         : 'We open your pages on a phone and a laptop as a visitor would. We add your best seller to the cart once, and never go to checkout.';
+    let added = false;
     for (const shot of b ? b.shots : []) {
       if (live.seen.get(shot.key) === shot.src) continue;
       const node = this.picture(shot, null, null);
       node.dataset.key = shot.key;
       const old = live.shots.querySelector(`[data-key="${shot.key}"]`);
       if (old) old.replaceWith(node);
-      else live.shots.append(node);
+      else {
+        live.shots.append(node);
+        added = true;
+      }
       live.seen.set(shot.key, shot.src);
     }
+    // On a phone the pictures are one row that scrolls sideways: the newest is brought into view.
+    if (added && live.shots.scrollWidth > live.shots.clientWidth) live.shots.scrollTo({ left: live.shots.scrollWidth, behavior: reduceMotion() ? 'auto' : 'smooth' });
     for (const f of r.findings) {
       if (live.ids.has(f.id)) continue;
       live.ids.add(f.id);
@@ -282,9 +290,32 @@ class CaStoreReview extends HTMLElement {
     this.say(`${done} of ${list.length} steps done. ${r.findings.length} ${r.findings.length === 1 ? 'finding' : 'findings'} so far.`);
   }
 
+  /**
+   * On a phone the header's floating "Get in touch" pill sits over the bottom right of the screen. While the steps
+   * of a review at work, the email field, the booking module or the feedback form are on screen it steps aside
+   * (the section's CSS hides it).
+   */
+  stepAside() {
+    if (this.aside) this.aside.disconnect();
+    this.aside = null;
+    document.body.removeAttribute('data-ca-sr-own-cta');
+    const own = this.panel.querySelectorAll('.ca-sr__live, .ca-sr__gate, .ca-book, .ca-sr__feedback .ca-sr__fields');
+    if (!own.length || !('IntersectionObserver' in window)) return;
+    const on = new Set();
+    this.aside = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) on.add(e.target);
+        else on.delete(e.target);
+      }
+      document.body.toggleAttribute('data-ca-sr-own-cta', on.size > 0);
+    });
+    own.forEach((el) => this.aside.observe(el));
+  }
+
   show(node, focus) {
     this.panel.hidden = false;
     this.panel.replaceChildren(node);
+    this.stepAside();
     if (!focus) return;
     const title = this.panel.querySelector('.ca-sr__title');
     if (this.panel.getBoundingClientRect().top > window.innerHeight * 0.7) this.panel.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
