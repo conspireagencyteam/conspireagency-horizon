@@ -82,6 +82,22 @@ class CaStoreReview extends HTMLElement {
     // Which view a visitor gets is decided by the brain.
     const query = new URLSearchParams(window.location.search);
     this.view = query.get('show') === 'public' ? 'public' : null;
+    // The team's link (`?team=<key>`): the key is kept on this device and sent with every start, read and mark, and
+    // it leaves the address bar so a copied link does not carry it. What it opens is decided by the brain.
+    this.team = null;
+    try {
+      const given = query.get('team');
+      if (given && /^[a-f0-9]{32}$/.test(given)) {
+        window.localStorage.setItem('ca-sr-team', given);
+        query.delete('team');
+        const rest = query.toString();
+        window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+      }
+      const kept = window.localStorage.getItem('ca-sr-team');
+      this.team = kept && /^[a-f0-9]{32}$/.test(kept) ? kept : null;
+    } catch (e) {
+      this.team = null;
+    }
     const linked = query.get('review');
     const key = query.get('key');
     if (linked && /^[a-f0-9]{64}$/.test(linked)) {
@@ -130,6 +146,7 @@ class CaStoreReview extends HTMLElement {
     const p = new URLSearchParams();
     if (this.view) p.set('view', this.view);
     if (this.key) p.set('key', this.key);
+    if (this.team) p.set('team', this.team);
     const q = p.toString();
     return q ? `?${q}` : '';
   }
@@ -187,7 +204,7 @@ class CaStoreReview extends HTMLElement {
     this.panel.hidden = true;
     this.panel.replaceChildren();
     this.reviewing(false);
-    const res = await this.call('POST', PATH, { storeUrl: this.input.value, website: this.form.elements.website.value });
+    const res = await this.call('POST', PATH, { storeUrl: this.input.value, website: this.form.elements.website.value, team: this.team || undefined });
     if (this.run !== run) return;
     if (!res.ok || !res.data.review) {
       this.busy(this.button, false);
@@ -434,7 +451,7 @@ class CaStoreReview extends HTMLElement {
         findings[f.id] = { verdict: picked ? picked.value : null, note: at.querySelector('.ca-sr__note').value };
       }
       this.busy(button, true);
-      const res = await this.call('PATCH', `${PATH}/${this.token}`, { findings, missed: missed.value, name: name.value });
+      const res = await this.call('PATCH', `${PATH}/${this.token}${this.query()}`, { findings, missed: missed.value, name: name.value });
       this.busy(button, false);
       note.classList.toggle('ca-sr__error', !res.ok);
       note.textContent = res.ok ? 'Your feedback is saved. You can edit it and save it again.' : res.data.error || 'Something went wrong on our end. Try again in a minute.';
