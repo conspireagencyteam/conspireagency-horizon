@@ -209,6 +209,9 @@
   .ca-sr a:not(.ca-button) {
     color: inherit;
     text-decoration: underline;
+    /* Safari does not reset the colour with the line above, and the theme's links start with a
+       transparent one: a link outside a paragraph (the evidence rows) had no underline on an iPhone. */
+    text-decoration-color: currentcolor;
     text-underline-offset: 4px;
   }
 
