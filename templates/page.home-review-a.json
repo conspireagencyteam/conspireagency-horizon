@@ -1,0 +1,431 @@
+{
+  "sections": {
+    "ca_brands_carousel": {
+      "type": "ca-brands-marquee",
+      "settings": {
+        "heading": "We know Shopify. Your growth partner.",
+        "body": "<p>Los Angeles-based Shopify Plus design and development agency. Trusted since 2011 by high-growth eCommerce brands for strategic builds and long-term support. We help teams scale on Shopify with confidence.</p>",
+        "button_label": "Get in touch",
+        "button_link": "shopify://pages/contact",
+        "style_class": "button",
+        "custom_button_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.background }}",
+        "clients": [
+          "zia-tile",
+          "cousins-maine-lobster",
+          "body-bio",
+          "tillamook-country-smoker-jerky",
+          "kinto",
+          "heavenly-heat-saunas",
+          "p-kay-metal",
+          "natures-answer",
+          "hustler-hollywood",
+          "portola-paints",
+          "method-race-wheels"
+        ],
+        "image_field": "work_preview",
+        "speed": 25,
+        "movement_direction": "normal",
+        "gap": 12,
+        "card_radius": 0,
+        "allow_transparent_header": false,
+        "transparent_header_text_color": "#0d110d",
+        "padding-block-start": 80,
+        "padding-block-end": 40
+      }
+    },
+    "ca_review_entry": {
+      "type": "ca-review-entry",
+      "settings": {
+        "label": "See what we'd fix in your store",
+        "help": "A score and three findings in about a minute.",
+        "button_label": "Review my store",
+        "rule": true,
+        "background_color": "{{ settings.color_palette.color2 }}",
+        "text_color": "",
+        "padding-block-start": 56,
+        "padding-block-end": 0
+      }
+    },
+    "ca_feature_highlights": {
+      "type": "ca-feature-highlights",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "image": "shopify://shop_images/shopify-website-design-development.gif",
+            "video": "shopify://files/videos/portfolio-loop-v6.mp4",
+            "poster": "shopify://shop_images/portfolio-loop-poster.jpg",
+            "media_background": "#000000",
+            "media_flush": true,
+            "image_ratio": "11 / 10",
+            "eyebrow": "Builds & Migrations",
+            "title": "Shopify Website Design & Development",
+            "body": "<p>Whether you need a fast, strategic Shopify launch or a fully custom tailored shopping experience.</p>",
+            "link": "shopify://products/shopify-websites"
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "image": "shopify://shop_images/fractional-shopify-website-teams.gif",
+            "video": "shopify://files/videos/fractional-shopify-teams-loop.mp4",
+            "poster": "shopify://shop_images/fractional-shopify-teams-loop-poster.jpg",
+            "media_background": "#000000",
+            "media_flush": true,
+            "image_ratio": "11 / 10",
+            "eyebrow": "Grow Your Team With Top Talent Fast",
+            "title": "Fractional Shopify Website Teams",
+            "body": "<p>Our Los Angeles-based team provides senior strategy, design, and development to own your website end-to-end.</p>",
+            "link": "shopify://products/shopify-fractional-teams"
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2"
+      ],
+      "settings": {
+        "eyebrow": "Shopify Agency Ecommerce Website Development",
+        "heading": "Trusted by the largest brands for high converting websites. We employ strategies to get the most out of your traffic and unlock scale.",
+        "background_color": "{{ settings.color_palette.color2 }}",
+        "text_color": "",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    },
+    "ca_work_list": {
+      "type": "ca-work-list",
+      "settings": {
+        "eyebrow": "100+ completed projects",
+        "clients": [
+          "zia-tile",
+          "cousins-maine-lobster",
+          "natures-answer",
+          "kinto",
+          "heavenly-heat-saunas"
+        ],
+        "default_image_field": "work_preview",
+        "media_ratio": "8 / 7",
+        "button_label": "Learn More",
+        "style_class": "button",
+        "custom_button_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.background }}",
+        "background_color": "",
+        "text_color": "",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    },
+    "ca_testimonials": {
+      "type": "ca-testimonials",
+      "settings": {
+        "eyebrow": "What our clients say",
+        "quotes": [
+          "bodybio",
+          "danny-mitchell-bsd-haus"
+        ],
+        "flip_meta": true,
+        "autoplay": false,
+        "autoplay_interval": 6,
+        "background_color": "#0d110d",
+        "text_color": "#ffffff",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
+    "ca_services": {
+      "type": "ca-services",
+      "settings": {
+        "eyebrow": "Our Services",
+        "products": [
+          "shopify-fractional-teams",
+          "shopify-websites",
+          "shopify-migration",
+          "custom-shopify-applications",
+          "shopify-cro-agency"
+        ],
+        "show_numbers": true,
+        "button_label": "Learn More",
+        "style_class": "button-secondary",
+        "custom_button_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.background }}",
+        "background_color": "",
+        "text_color": "",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
+    "ca_apps": {
+      "type": "ca-apps",
+      "blocks": {
+        "app_bonde": {
+          "type": "app",
+          "settings": {
+            "name": "Bonde",
+            "tagline": "Subscriptions, no transaction fees",
+            "description": "<p>Bonde is a best-in-class Shopify subscription app with no transaction fees. Loyalty, upsells and bundles are built in alongside subscriptions, so one app runs your whole repeat-purchase program instead of five stitched together.</p>",
+            "link": "https://getbonde.com",
+            "store_url": "https://apps.shopify.com/bonde-subscription-upsells"
+          }
+        },
+        "app_wholesale": {
+          "type": "app",
+          "settings": {
+            "name": "Onboarding & Wholesale",
+            "tagline": "B2B for your Shopify store",
+            "description": "<p>Wholesale registration forms with approval, buyer document management, and B2B pricing on any Shopify plan. Unlimited price groups, net terms, and quick order.</p>",
+            "link": "/pages/b2b-onboarding-wholesale",
+            "store_url": "https://apps.shopify.com/wholesale-b2b-trade-program"
+          }
+        },
+        "app_wishlist": {
+          "type": "app",
+          "settings": {
+            "name": "Wishlist Project Planner",
+            "tagline": "B2B for your Shopify store",
+            "description": "<p>Shopify wishlist app for B2B &amp; project planning: multiple wishlists, subgroups, quantities, sharing, PDF quotes, draft orders &amp; add to cart.</p>",
+            "link": "/pages/b2b-wishlist-project-planner",
+            "store_url": "https://apps.shopify.com/wishlist-project-planner"
+          }
+        },
+        "app_drafts": {
+          "type": "app",
+          "settings": {
+            "name": "Draft Order Invoices",
+            "tagline": "B2B for your Shopify store",
+            "description": "<p>Customers view &amp; pay draft order invoices from their account page - with PDF downloads, quote requests, automated payment reminders, and Shopify POS support.</p>",
+            "link": "/pages/draft-order-invoices",
+            "store_url": "https://apps.shopify.com/draft-order-invoices"
+          }
+        },
+        "app_calculator": {
+          "type": "app",
+          "settings": {
+            "name": "Tile & Paint Calculator",
+            "tagline": "For tile and paint stores",
+            "description": "<p>Tile and paint buy boxes for Shopify product pages: square feet to whole boxes with overage, coats to containers, spec rows, catalog health and sample tracking. Free.</p>",
+            "link": "/pages/tile-paint-calculator",
+            "store_url": "https://apps.shopify.com/tile-paint-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "app_bonde",
+        "app_wholesale",
+        "app_wishlist",
+        "app_drafts",
+        "app_calculator"
+      ],
+      "settings": {
+        "eyebrow": "Our Shopify Apps",
+        "heading": "Our apps power hundreds of Shopify stores and reach millions of customers every month.",
+        "intro": "<p>They're built specifically for established, high-revenue business owners, with features tailored to the way they actually run their stores.</p>",
+        "contact_label": "Book a call",
+        "contact_link": "#book-a-call",
+        "anchor_id": "apps",
+        "store_label_top": "Find it on the",
+        "store_label_bottom": "Shopify App Store",
+        "background_color": "{{ settings.color_palette.color2 }}",
+        "text_color": "",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
+    "ca_blog": {
+      "type": "ca-blog",
+      "settings": {
+        "eyebrow": "Scale & Shopify Blog",
+        "source": "recent",
+        "blog": "shopify",
+        "post_limit": 3,
+        "article_1": "",
+        "article_2": "",
+        "article_3": "",
+        "article_4": "",
+        "article_5": "",
+        "article_6": "",
+        "fallback_image_1": "shopify://shop_images/blog-fallback-1.jpg",
+        "fallback_image_2": "shopify://shop_images/blog-fallback-2.jpg",
+        "fallback_image_3": "shopify://shop_images/blog-fallback-3.jpg",
+        "view_all_link": "shopify://blogs/shopify",
+        "button_label": "View All",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.background }}",
+        "custom_button_text": "{{ settings.color_palette.foreground }}",
+        "custom_button_border": "{{ settings.color_palette.background }}",
+        "background_color": "#0d110d",
+        "text_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
+    "ca_booking": {
+      "type": "ca-booking",
+      "blocks": {
+        "photo_G6Nfg6": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/placeholer-level.jpg"
+          }
+        },
+        "photo_94gPph": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2025-06-11_at_2.06.42_PM.png"
+          }
+        },
+        "photo_T4K9MH": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/portola-paints-work-preview.jpg"
+          }
+        },
+        "photo_UxzwFi": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/hustler-hollywood-work-preview.jpg"
+          }
+        },
+        "photo_jgP7TN": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/natures-answer-work-preview.jpg"
+          }
+        },
+        "photo_Pq7AJH": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/kinto.jpg"
+          }
+        },
+        "photo_r9wB3D": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/kinto-banner-2.png"
+          }
+        },
+        "photo_zWEgCX": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/kinto-banner-1.png"
+          }
+        },
+        "photo_MmjPJM": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/kinto-main-image.png"
+          }
+        },
+        "photo_hNyFPQ": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/kinto-work-preview.jpg"
+          }
+        },
+        "photo_DehCiJ": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/cml-main-image.png"
+          }
+        },
+        "photo_AVrjVg": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/cml-work-preview.jpg"
+          }
+        },
+        "photo_JMcnVB": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bodybio-web-teams.png"
+          }
+        },
+        "photo_TJbQtN": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ziatile-main-image.png"
+          }
+        },
+        "photo_7XUxFp": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/zia-tile-work-preview.png"
+          }
+        },
+        "photo_ir8P8n": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/bodybio-main-image.png"
+          }
+        }
+      },
+      "block_order": [
+        "photo_G6Nfg6",
+        "photo_94gPph",
+        "photo_T4K9MH",
+        "photo_UxzwFi",
+        "photo_jgP7TN",
+        "photo_Pq7AJH",
+        "photo_r9wB3D",
+        "photo_zWEgCX",
+        "photo_MmjPJM",
+        "photo_hNyFPQ",
+        "photo_DehCiJ",
+        "photo_AVrjVg",
+        "photo_JMcnVB",
+        "photo_TJbQtN",
+        "photo_7XUxFp",
+        "photo_ir8P8n"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "background_color": "#f2f2f2",
+        "text_color": "",
+        "calendly_url": "https://calendly.com/d/crbh-5vt-9jc/website-strategy-consultation-intro-call-conspire?hide_event_type_details=1&hide_gdpr_banner=1",
+        "booked_enabled": true,
+        "calendly_height": 700,
+        "montage_background": "#0d110d",
+        "panel_heading": "Ready to grow your business?",
+        "panel_text": "To discuss your project please select a convenient date & time for you and we will contact you!",
+        "panel_button_label": "Book a call",
+        "panel_button_link": "",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
+    "ca_faq": {
+      "type": "ca-faq",
+      "settings": {
+        "eyebrow": "Frequently asked questions",
+        "heading": "Get answers to common questions about our Los Angeles-based Shopify development, migration, and CRO services",
+        "categories": [
+          "shopify-development-migration",
+          "ongoing-support-maintenance",
+          "pricing-project-scope"
+        ],
+        "structured_data": true,
+        "background_color": "",
+        "text_color": "",
+        "padding-block-start": 72,
+        "padding-block-end": 72
+      }
+    }
+  },
+  "order": [
+    "ca_brands_carousel",
+    "ca_review_entry",
+    "ca_feature_highlights",
+    "ca_work_list",
+    "ca_testimonials",
+    "ca_services",
+    "ca_apps",
+    "ca_blog",
+    "ca_booking",
+    "ca_faq"
+  ]
+}
