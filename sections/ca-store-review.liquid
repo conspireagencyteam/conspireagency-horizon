@@ -1013,10 +1013,10 @@
       scroll-padding-inline: var(--page-margin, 24px);
     }
 
-    /* The header's floating "Get in touch" pill steps aside while the steps of a review at work,
-       the email field or the booking module are on screen (ca-store-review.js sets the attribute):
-       it sat on top of them. */
-    body[data-ca-sr-own-cta] [data-ca-header-float] {
+    /* The header's floating "Get in touch" pill steps aside while a review is on the page, at work
+       or finished (ca-store-review.js sets the attribute): it sat on top of the scores, the steps,
+       the email button and the booking times. The review ends in its own booking module. */
+    body[data-ca-sr-review] [data-ca-header-float] {
       opacity: 0 !important;
       visibility: hidden !important;
     }

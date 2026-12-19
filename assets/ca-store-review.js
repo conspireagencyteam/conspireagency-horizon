@@ -106,8 +106,7 @@ class CaStoreReview extends HTMLElement {
 
   disconnectedCallback() {
     clearTimeout(this.timer);
-    if (this.aside) this.aside.disconnect();
-    document.body.removeAttribute('data-ca-sr-own-cta');
+    this.reviewing(false);
   }
 
   async call(method, path, body) {
@@ -157,6 +156,7 @@ class CaStoreReview extends HTMLElement {
     // The last store's findings must not sit under a new store's address, even for a second.
     this.panel.hidden = true;
     this.panel.replaceChildren();
+    this.reviewing(false);
     const res = await this.call('POST', PATH, { storeUrl: this.input.value, website: this.form.elements.website.value });
     if (this.run !== run) return;
     if (!res.ok || !res.data.review) {
@@ -291,31 +291,18 @@ class CaStoreReview extends HTMLElement {
   }
 
   /**
-   * On a phone the header's floating "Get in touch" pill sits over the bottom right of the screen. While the steps
-   * of a review at work, the email field, the booking module or the feedback form are on screen it steps aside
-   * (the section's CSS hides it).
+   * On a phone the header's floating "Get in touch" pill sits over the bottom right of the screen: over the scores,
+   * the steps as they tick, the email button and the booking times. While a review is on the page, at work or
+   * finished, it steps aside (the section's CSS hides it on phones). A finished review ends in its own booking module.
    */
-  stepAside() {
-    if (this.aside) this.aside.disconnect();
-    this.aside = null;
-    document.body.removeAttribute('data-ca-sr-own-cta');
-    const own = this.panel.querySelectorAll('.ca-sr__live, .ca-sr__gate, .ca-book, .ca-sr__feedback .ca-sr__fields');
-    if (!own.length || !('IntersectionObserver' in window)) return;
-    const on = new Set();
-    this.aside = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) on.add(e.target);
-        else on.delete(e.target);
-      }
-      document.body.toggleAttribute('data-ca-sr-own-cta', on.size > 0);
-    });
-    own.forEach((el) => this.aside.observe(el));
+  reviewing(on) {
+    document.body.toggleAttribute('data-ca-sr-review', on);
   }
 
   show(node, focus) {
     this.panel.hidden = false;
     this.panel.replaceChildren(node);
-    this.stepAside();
+    this.reviewing(node.matches('.ca-sr__live, .ca-sr__done'));
     if (!focus) return;
     const title = this.panel.querySelector('.ca-sr__title');
     if (this.panel.getBoundingClientRect().top > window.innerHeight * 0.7) this.panel.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
