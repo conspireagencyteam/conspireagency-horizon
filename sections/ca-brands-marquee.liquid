@@ -93,14 +93,15 @@
       </div>
       {%- if section.settings.review_entry -%}
         {%- comment -%}
-          The store review's address field, kept quiet: a small bar under the heading and one line
-          beside it (Danny, 2026-12-19: "an input to the hero below the headline ... low key").
-          A plain form to the review page; nothing of the review loads here.
+          The store review's address field, kept quiet: a small bar under the heading and nothing
+          beside it (Danny, 2026-12-19: "an input to the hero below the headline ... low key", then
+          "it should just be the input field no text to the side"). A plain form to the review page;
+          nothing of the review loads here.
         {%- endcomment -%}
         <div class="ca-hero__entry">
           {%- liquid
             assign entry_id = 'ca-re-' | append: section.id
-            render 'ca-review-entry', id: entry_id, label: section.settings.review_label, label_hidden: true, button_label: section.settings.review_button, help: section.settings.review_help, layout: 'hero'
+            render 'ca-review-entry', id: entry_id, label: section.settings.review_label, button_label: section.settings.review_button
           -%}
         </div>
       {%- endif -%}
@@ -462,13 +463,6 @@
       "id": "review_entry",
       "label": "Show the store review field",
       "default": false
-    },
-    {
-      "type": "text",
-      "id": "review_help",
-      "label": "Line beside the field",
-      "default": "See what we'd fix in your store.",
-      "visible_if": "{{ section.settings.review_entry }}"
     },
     {
       "type": "text",
