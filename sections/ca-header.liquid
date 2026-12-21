@@ -2,7 +2,7 @@
   ca-header.liquid — Conspire Agency minimal header (Conspire v2.0 design).
 
   Nav (left, from a Shopify navigation menu) + logo (right, theme logo setting).
-  The "Get in touch" CTA is NOT in the nav: it is a floating pill pinned to the
+  The "Book a call" CTA is NOT in the nav: it is a floating pill pinned to the
   viewport's bottom-right (.ca-header__float). On pages whose hero (first main
   section) has its own call-to-action button it slides in once the
   hero has mostly scrolled out of view; on pages whose hero has no CTA (services
@@ -259,12 +259,19 @@
 -%}
 {%- if section.settings.cta_label != blank and request.path != cta_path -%}
   {%- comment -%}
-    Floating "Get in touch": a sibling of <ca-header> (not a child) so the header's
+    Floating "Book a call": a sibling of <ca-header> (not a child) so the header's
     sticky/transparent rules never touch it. Starts hidden (visibility:hidden,
     so it is out of the tab order and the a11y tree) and ca-header.js sets
-    data-visible once the hero has scrolled past.
+    data-visible once the hero has scrolled past. It lands on the contact page's calendar;
+    where the page has its own booking section, ca-booking.liquid points it there instead.
   {%- endcomment -%}
-  <a class="button size-style ca-header__float" href="{{ cta_link }}" data-ca-header-float>{{ section.settings.cta_label }}</a>
+  {%- liquid
+    assign float_link = cta_link
+    if cta_path == '/pages/contact'
+      assign float_link = cta_path | append: '#book-a-call'
+    endif
+  -%}
+  <a class="button size-style ca-header__float" href="{{ float_link }}" data-ca-header-float>{{ section.settings.cta_label }}</a>
 {%- endif -%}
 
 {% stylesheet %}
@@ -399,7 +406,8 @@
     inset-block-end: calc(20px + env(safe-area-inset-bottom, 0px));
     inset-inline-end: calc(20px + env(safe-area-inset-right, 0px));
     z-index: 11;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    /* The white edge keeps the black pill visible over dark sections. */
+    box-shadow: 0 0 0 2px #fff, 0 8px 24px rgb(0 0 0 / 0.18);
     opacity: 0;
     visibility: hidden;
     transform: translateY(16px);
@@ -1187,7 +1195,7 @@
       "type": "text",
       "id": "cta_label",
       "label": "Button label",
-      "default": "Get in touch"
+      "default": "Book a call"
     },
     {
       "type": "url",

@@ -166,7 +166,7 @@
         "sticky": true,
         "padding-block-start": 20,
         "padding-block-end": 20,
-        "cta_label": "Get in touch",
+        "cta_label": "Book a call",
         "drawer_cta_label": "Get in touch",
         "cta_link": "shopify://pages/contact"
       }
