@@ -24,6 +24,16 @@
   assign logo_height = settings.logo_height | default: 36
   assign logo_height_mobile = settings.logo_height_mobile | default: 28
   assign work_cases = section.blocks | where: 'type', 'work_case'
+  comment
+    "Book a call" (the floating pill and the mobile menu's button) lands on the contact page's
+    calendar; where the page has its own booking section, ca-booking.liquid points it there.
+  endcomment
+  assign cta_link = section.settings.cta_link | default: '/pages/contact'
+  assign cta_path = cta_link | split: '?' | first | split: '#' | first
+  assign book_link = cta_link
+  if cta_path == '/pages/contact'
+    assign book_link = cta_path | append: '#book-a-call'
+  endif
 -%}
 
 <ca-header
@@ -175,6 +185,8 @@
     <nav aria-label="{{ 'accessibility.menu' | t }}">
       <ul class="ca-header__drawer-menu" role="list">
         {%- for link in menu.links -%}
+          {%- comment -%} The button below covers the contact page, so its link stays out of the mobile menu (Danny, 2026-12-20). {%- endcomment -%}
+          {%- if link.url == cta_path and section.settings.drawer_cta_label != blank -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign mega_block = blank
             assign link_handle = link.title | downcase | handle
@@ -246,32 +258,21 @@
     {%- comment -%} Conspire Agency (2026-11-22, Danny): the drawer ends in the hero's "Get Started" pill, linking where the floating CTA does. {%- endcomment -%}
     {%- if section.settings.drawer_cta_label != blank -%}
       <div class="ca-header__drawer-cta">
-        <a class="button size-style" href="{{ section.settings.cta_link | default: '/pages/contact' }}">{{ section.settings.drawer_cta_label }}</a>
+        <a class="button size-style" href="{{ book_link }}" data-ca-drawer-book>{{ section.settings.drawer_cta_label }}</a>
       </div>
     {%- endif -%}
   </div>
   <div class="ca-header__overlay" data-ca-header-overlay inert></div>
 </ca-header>
 
-{%- liquid
-  assign cta_link = section.settings.cta_link | default: '/pages/contact'
-  assign cta_path = cta_link | split: '?' | first | split: '#' | first
--%}
 {%- if section.settings.cta_label != blank and request.path != cta_path -%}
   {%- comment -%}
     Floating "Book a call": a sibling of <ca-header> (not a child) so the header's
     sticky/transparent rules never touch it. Starts hidden (visibility:hidden,
     so it is out of the tab order and the a11y tree) and ca-header.js sets
-    data-visible once the hero has scrolled past. It lands on the contact page's calendar;
-    where the page has its own booking section, ca-booking.liquid points it there instead.
+    data-visible once the hero has scrolled past.
   {%- endcomment -%}
-  {%- liquid
-    assign float_link = cta_link
-    if cta_path == '/pages/contact'
-      assign float_link = cta_path | append: '#book-a-call'
-    endif
-  -%}
-  <a class="button size-style ca-header__float" href="{{ float_link }}" data-ca-header-float>{{ section.settings.cta_label }}</a>
+  <a class="button size-style ca-header__float" href="{{ book_link }}" data-ca-header-float>{{ section.settings.cta_label }}</a>
 {%- endif -%}
 
 {% stylesheet %}
@@ -1208,7 +1209,7 @@
       "id": "drawer_cta_label",
       "label": "Mobile menu button label",
       "info": "A button at the end of the mobile menu, linking to the button link above. Leave empty to remove it.",
-      "default": "Get in touch"
+      "default": "Book a call"
     },
     {
       "type": "header",
