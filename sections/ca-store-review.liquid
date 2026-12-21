@@ -37,7 +37,7 @@
         <label class="ca-sr__label" for="{{ input_id }}">{{ section.settings.field_label | default: 'Enter your website' }}</label>
         <div class="ca-sr__bar">
           <span class="ca-sr__globe" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" focusable="false"><circle cx="11" cy="11" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 11h16.5M11 2.75c2.2 2.3 3.3 5 3.3 8.25s-1.1 5.95-3.3 8.25c-2.2-2.3-3.3-5-3.3-8.25s1.1-5.95 3.3-8.25Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            {% render 'ca-orb', size: 48 %}
           </span>
           <span class="ca-sr__scheme" aria-hidden="true">https<span>://</span></span>
           <input
@@ -152,6 +152,7 @@
   .ca-sr__globe {
     display: inline-flex;
     flex: 0 0 auto;
+    margin-inline-start: -12px;
     margin-inline-end: 12px;
   }
 

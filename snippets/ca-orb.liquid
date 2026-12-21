@@ -1,0 +1,28 @@
+{%- comment -%}
+  ca-orb.liquid: the glowing globe at the start of an address bar (homepage hero, store review,
+  migration tool). Danny, 2026-12-21: "some sort of glowing orb globe ... like what shopify did for
+  bfcm". assets/ca-orb.js draws it; before that, or without it, the CSS shows the same orb unlit.
+
+  @param {number} [size] - px, glow included, default 38
+{%- endcomment -%}
+<script src="{{ 'ca-orb.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<ca-orb class="ca-orb" style="--ca-orb-size: {{ size | default: 38 }}px;" aria-hidden="true"></ca-orb>
+
+{% stylesheet %}
+  .ca-orb {
+    display: block;
+    flex: 0 0 auto;
+    width: var(--ca-orb-size, 38px);
+    height: var(--ca-orb-size, 38px);
+  }
+
+  .ca-orb:not(:has(canvas)) {
+    background: radial-gradient(circle at 42% 40%, #2b3fae 0, #0c0f3d 26%, #8f6bff 39%, transparent 40%);
+  }
+
+  .ca-orb canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+{% endstylesheet %}
