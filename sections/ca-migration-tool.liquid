@@ -36,7 +36,7 @@
             <span class="ca-mt__globe" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" focusable="false"><circle cx="11" cy="11" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 11h16.5M11 2.75c2.2 2.3 3.3 5 3.3 8.25s-1.1 5.95-3.3 8.25c-2.2-2.3-3.3-5-3.3-8.25s1.1-5.95 3.3-8.25Z" stroke="currentColor" stroke-width="1.5"/></svg>
             </span>
-            <span class="ca-mt__scheme" aria-hidden="true">https://</span>
+            <span class="ca-mt__scheme" aria-hidden="true">https<span>://</span></span>
             <input
               class="ca-mt__input"
               id="{{ input_id }}"
@@ -154,11 +154,16 @@
     margin-inline-end: 12px;
   }
 
+  /* One grey with the placeholder; the close strokes of :// read darker, so they are set lighter. */
   .ca-mt__scheme {
     flex: 0 0 auto;
     font-size: var(--ca-fs-24);
     letter-spacing: -0.02em;
-    color: rgb(13 17 13 / 0.6);
+    color: rgb(13 17 13 / 0.58);
+  }
+
+  .ca-mt__scheme > span {
+    opacity: 0.9;
   }
 
   .ca-mt .ca-mt__input {
@@ -181,7 +186,7 @@
   }
 
   .ca-mt .ca-mt__input::placeholder {
-    color: rgb(13 17 13 / 0.45);
+    color: rgb(13 17 13 / 0.58);
     opacity: 1;
   }
 
