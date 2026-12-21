@@ -1735,8 +1735,7 @@
   (function () {
     const section = document.getElementById('book-a-call');
     if (!section || !('IntersectionObserver' in window)) return;
-    const pill = document.querySelector('[data-ca-header-float]');
-    if (pill) pill.setAttribute('href', '#book-a-call');
+    document.querySelectorAll('[data-ca-header-float], [data-ca-drawer-book]').forEach((a) => a.setAttribute('href', '#book-a-call'));
     const onContact = /^\/pages\/contact\/?$/.test(window.location.pathname);
     const sticky = !onContact && section.parentElement && section.parentElement.querySelector('[data-ca-booking-sticky]');
     const hero = document.querySelector('#MainContent > .shopify-section:first-child');
