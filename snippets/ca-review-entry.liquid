@@ -12,6 +12,8 @@
   The globe (snippets/ca-orb.liquid) and https:// are a second <label> for the field with nothing in it for a screen reader,
   so a click on them starts typing without a script.
 
+  The bar already says https://, so a pasted address loses its own (http:// too), as on the review page.
+
   @param {string} id - unique id for the input
   @param {string} [label] - the field's name, for screen readers
   @param {string} [button_label] - default "Review my store"
@@ -41,6 +43,7 @@
       maxlength="300"
       placeholder="yourbrand.com"
       required
+      oninput="const bare = this.value.replace(/^\s*(https?:\/\/\s*)+/i, ''); if (bare !== this.value) this.value = bare"
     >
     <button type="submit" class="ca-button">{{ re_button }}</button>
   </div>
