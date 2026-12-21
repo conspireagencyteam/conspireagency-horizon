@@ -9,7 +9,7 @@
   Nothing sits beside it (Danny, 2026-12-19: "it should just be the input field no text to the side"):
   the button says what the field does, at every width. The field's name is for screen readers only.
 
-  The globe and https:// are a second <label> for the field with nothing in it for a screen reader,
+  The globe (snippets/ca-orb.liquid) and https:// are a second <label> for the field with nothing in it for a screen reader,
   so a click on them starts typing without a script.
 
   @param {string} id - unique id for the input
@@ -26,7 +26,7 @@
   <label class="ca-sr-only" for="{{ id }}">{{ re_label }}</label>
   <div class="ca-re__bar">
     <label class="ca-re__lead" for="{{ id }}">
-      <svg class="ca-re__globe" aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" focusable="false"><circle cx="11" cy="11" r="8.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.75 11h16.5M11 2.75c2.2 2.3 3.3 5 3.3 8.25s-1.1 5.95-3.3 8.25c-2.2-2.3-3.3-5-3.3-8.25s1.1-5.95 3.3-8.25Z" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="ca-re__globe" aria-hidden="true">{% render 'ca-orb', size: 38 %}</span>
       <span class="ca-re__scheme" aria-hidden="true">https<span>://</span></span>
     </label>
     <input
@@ -79,7 +79,7 @@
     align-items: center;
     align-self: stretch;
     gap: 10px;
-    padding-inline-start: 18px;
+    padding-inline-start: 8px;
     font-size: 1.125rem;
     letter-spacing: -0.02em;
     cursor: text;
@@ -137,6 +137,10 @@
     .ca-re__globe,
     .ca-re__scheme {
       display: none;
+    }
+
+    .ca-re__lead {
+      padding-inline-start: 18px;
     }
 
     .ca-re .ca-re__input {
