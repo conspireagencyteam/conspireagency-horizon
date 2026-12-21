@@ -8,7 +8,10 @@
   src/lib/sales/booking-module), so a visitor never meets Calendly's form or its robot check.
   Every submit books; the brain only flags a poor fit for a person.
 
-  - The times and the questions come from the brain (GET times); if that fails, the section falls
+  - The times and the questions come from the brain (GET times), which answers at once with the last
+    known times and their age. When those are over two minutes old the live ones are asked for
+    behind them (fresh=1) and swapped in, so nobody waits on Calendly (Danny, 2026-12-21: 5 to 10
+    seconds on the contact page). If the first request fails, the section falls
     back to the Calendly embed it used to show (<ca-calendly>, defined in the section's script).
   - Once the email and name are in, the brain makes the lead (POST start), so a visitor who leaves
     before booking is still a lead.
@@ -76,6 +79,8 @@
     connectedCallback() {
       if (this.dataset.ready) return;
       if (!('IntersectionObserver' in window) || (window.Shopify && window.Shopify.designMode)) return this.init();
+      // Where the calendar is what they came for, it loads straight away.
+      if (/^\/pages\/contact\/?$/.test(window.location.pathname) || window.location.hash === '#book-a-call') return this.init();
       var self = this;
       this._io = new IntersectionObserver(function (entries) {
         if (!entries.some(function (e) { return e.isIntersecting; })) return;
@@ -120,9 +125,44 @@
         .then(function (data) {
           if (!data || !data.form || !Array.isArray(data.slots)) throw new Error('times shape');
           self.data = data;
+          self.data.slots = self.upcoming(data.slots);
           self.render();
+          if (data.asOf && Date.now() - Date.parse(data.asOf) > 120000) self.refresh(url);
         })
         .catch(function () { self.fallback(); });
+    }
+
+    upcoming(slots) {
+      var now = Date.now();
+      return slots.filter(function (iso) { return Date.parse(iso) > now; });
+    }
+
+    // The live times, behind the ones already showing. Someone answering the questions is not
+    // interrupted: a time that has gone is caught when they book. If this fails, what shows stays.
+    refresh(url) {
+      var self = this;
+      fetch(url + '&fresh=1')
+        .then(function (r) { if (!r.ok) throw new Error('times ' + r.status); return r.json(); })
+        .then(function (data) {
+          var s = self.state;
+          if (!data || !Array.isArray(data.slots) || s.busy || s.step === 'done') return;
+          var slots = self.upcoming(data.slots);
+          if (slots.join() === self.data.slots.join()) return;
+          self.data.slots = slots;
+          if (s.step !== 'day') return;
+          if (s.slot && slots.indexOf(s.slot) === -1) {
+            s.slot = null;
+            s.notice = 'That time was just taken. Pick another.';
+          }
+          var el = self.contains(document.activeElement) ? document.activeElement : null;
+          var key = el && ['day', 'slot', 'act'].filter(function (k) { return el.dataset[k]; })[0];
+          var again = key && '[data-' + key + '="' + el.dataset[key] + '"]';
+          self.render(false);
+          var target = again && self.querySelector(again);
+          if (el && !target) target = self.querySelector('[data-ca-book-focus]');
+          if (target) target.focus({ preventScroll: true });
+        })
+        .catch(function () { /* the times already showing stay */ });
     }
 
     // While the times load (all four weeks come in one request, so More dates and switching days
