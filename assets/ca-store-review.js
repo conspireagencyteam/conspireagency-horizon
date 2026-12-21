@@ -37,6 +37,11 @@ function h(tag, attrs = {}, ...children) {
 /** Only an ordinary web address is ever linked. */
 const safe = (url) => (/^https?:\/\//i.test(url) ? url : null);
 
+/** Google's own bands for a score out of 100, used for every number the review gives. */
+const toneOf = (n) => (n >= 90 ? 'good' : n >= 50 ? 'needs_work' : 'poor');
+const WORD = { good: 'Good', needs_work: 'Needs work', poor: 'Poor' };
+const pill = (tone) => (WORD[tone] ? h('span', { class: `ca-sr__pill is-${tone}`, text: WORD[tone] }) : null);
+
 function remembered() {
   try {
     const v = JSON.parse(window.localStorage.getItem(KEY) || 'null');
@@ -314,17 +319,29 @@ class CaStoreReview extends HTMLElement {
           : 'Starting a browser on your store.'
         : 'We open your pages on a phone and a laptop as a visitor would. We add your best seller to the cart once, and never go to checkout.';
     let added = false;
+    // The store's own products while its code is read; they give way to the first picture of its homepage.
+    for (const g of r.glimpse || []) {
+      if (live.seen.has(g.src) || !/^https:\/\/cdn\.shopify\.com\//.test(g.src)) continue;
+      live.seen.set(g.src, g.src);
+      const img = h('img', { src: g.src, alt: g.title, decoding: 'async' });
+      const card = h('figure', { class: 'ca-sr__picture ca-sr__glimpse' }, h('span', { class: 'ca-sr__frame' }, img), h('figcaption', { class: 'ca-sr__small', text: g.title }));
+      img.addEventListener('error', () => card.remove());
+      live.shots.append(card);
+    }
     for (const shot of b ? b.shots : []) {
-      if (live.seen.get(shot.key) === shot.src) continue;
+      // The first look at a page (`-early`) and the settled picture that replaces it share one place.
+      const slot = shot.key.replace(/-early$/, '');
+      if (live.seen.get(slot) === shot.src) continue;
+      live.shots.querySelectorAll('.ca-sr__glimpse').forEach((el) => el.remove());
       const node = this.picture(shot, null, null);
-      node.dataset.key = shot.key;
-      const old = live.shots.querySelector(`[data-key="${shot.key}"]`);
+      node.dataset.key = slot;
+      const old = live.shots.querySelector(`[data-key="${slot}"]`);
       if (old) old.replaceWith(node);
       else {
         live.shots.append(node);
         added = true;
       }
-      live.seen.set(shot.key, shot.src);
+      live.seen.set(slot, shot.src);
     }
     // On a phone the pictures are one row that scrolls sideways: the newest is brought into view.
     if (added && live.shots.scrollWidth > live.shots.clientWidth) live.shots.scrollTo({ left: live.shots.scrollWidth, behavior: reduceMotion() ? 'auto' : 'smooth' });
@@ -382,8 +399,9 @@ class CaStoreReview extends HTMLElement {
         'li',
         { class: 'ca-sr__area' },
         h('span', { class: 'ca-sr__area-name', text: a.label }),
-        h('span', { class: 'ca-sr__area-score', text: a.score === null ? (a.thin ? 'One check' : 'Not measured') : String(a.score) }),
-        h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: 'ca-sr__fill', style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
+        h('span', { class: `ca-sr__area-score${a.score === null ? ' ca-sr__area-score--none' : ''}`, text: a.score === null ? (a.thin ? 'One check' : 'Not measured') : String(a.score) }),
+        a.score === null ? null : pill(toneOf(a.score)),
+        h('span', { class: 'ca-sr__track', 'aria-hidden': 'true' }, a.score === null ? null : h('span', { class: `ca-sr__fill is-${toneOf(a.score)}`, style: `width:${Math.max(0, Math.min(100, Number(a.score) || 0))}%` })),
         // Before the email the public view counts what cost an area its points; the names come with the full review.
         h('span', { class: 'ca-sr__small ca-sr__area-lost', text: a.lost.length ? a.lost.map((l) => l.text).join('. ') + '.' : a.found ? `${a.found} ${a.found === 1 ? 'finding' : 'findings'}.` : a.score === null && !a.thin ? '' : a.checked && a.checks && a.checked < a.checks ? `No issues found in the ${a.checked} of ${a.checks} checks we could run.` : 'No issues found.' }),
       );
@@ -401,15 +419,14 @@ class CaStoreReview extends HTMLElement {
             : h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })),
         score.total === null ? null : h('ul', { class: 'ca-sr__areas' }, score.areas.map(row)),
         score.notMeasured.map((line) => h('p', { class: 'ca-sr__small', text: line })),
-        h('p', { class: 'ca-sr__small', text: this.review.gate && !this.review.gate.unlocked && this.review.gate.more ? "Every point comes from what we measured on your pages. The three findings we'd look at first are below." : 'Every point is based on what we measured on your pages. The list is below.' }),
+        h('p', { class: 'ca-sr__small', text: 'Every point is based on what we measured on your pages.' }),
       ),
     );
   }
 
   /** Speed as we timed it: the pages on a slowed phone, then what the homepage weighs. Numbers, each with Google's word for it. */
   speed(speed) {
-    const word = { good: 'Good', needs_work: 'Needs work', poor: 'Poor' };
-    const line = (name, value, rating) => h('li', { class: 'ca-sr__speed-row' }, h('span', { class: 'ca-sr__area-name', text: name }), h('span', { class: 'ca-sr__area-score', text: value }), h('span', { class: 'ca-sr__small', text: rating ? word[rating] || '' : '' }));
+    const line = (name, value, rating) => h('li', { class: 'ca-sr__speed-row' }, h('span', { class: 'ca-sr__area-name', text: name }), h('span', { class: 'ca-sr__area-score', text: value }), pill(rating));
     const rows = (speed.rows || []).map((r) => line(r.label, r.value, r.rating));
     if (!rows.length) return null;
     return h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'Speed, as we timed it' }), h('div', { class: 'ca-sr__main' }, h('ul', { class: 'ca-sr__areas ca-sr__speed' }, rows), h('p', { class: 'ca-sr__small', text: speed.how })));
@@ -466,9 +483,6 @@ class CaStoreReview extends HTMLElement {
       r.score ? this.score(r.score) : null,
       n ? list : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
       b && b.speed ? this.speed(b.speed) : null,
-      b && b.passed.length
-        ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we checked and found in order' }), h('ul', { class: 'ca-sr__main ca-sr__passed' }, b.passed.map((line) => h('li', { text: line }))))
-        : null,
       opened.length ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'The pages we opened' }), h('div', { class: 'ca-sr__main ca-sr__shots' }, opened.map((s) => this.picture(s, null, null)))) : null,
       h(
         'section',
@@ -482,11 +496,24 @@ class CaStoreReview extends HTMLElement {
         ),
       ),
       form,
+      this.inOrder(),
       h('p', { class: 'ca-sr__small ca-sr__book' }, h('a', { href: '/pages/contact#book-a-call', text: 'Book a call' })),
     );
   }
 
-  /** The parts both views end their findings with: what was in order, the pages opened and what was read. */
+  /** What was checked and is fine: the last thing on the page, because nothing in it needs doing. */
+  inOrder() {
+    const b = this.review.browser;
+    if (!b || !b.passed.length) return null;
+    return h(
+      'section',
+      { class: 'ca-sr__block' },
+      h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'Already in good shape' }),
+      h('div', { class: 'ca-sr__main' }, h('p', { class: 'ca-sr__text', text: 'We checked these too. Nothing needs fixing.' }), h('ul', { class: 'ca-sr__passed' }, b.passed.map((line) => h('li', { text: line })))),
+    );
+  }
+
+  /** What the public view ends on: the speed table, the pages opened, what was read and what was fine. */
   readings() {
     const r = this.review;
     const b = r.browser;
@@ -494,9 +521,6 @@ class CaStoreReview extends HTMLElement {
     const browsed = b && b.state === 'done';
     return [
       b && b.speed ? this.speed(b.speed) : null,
-      b && b.passed.length
-        ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'What we checked and found in order' }), h('ul', { class: 'ca-sr__main ca-sr__passed' }, b.passed.map((line) => h('li', { text: line }))))
-        : null,
       opened.length ? h('section', { class: 'ca-sr__block' }, h('h3', { class: 'ca-eyebrow ca-sr__side', text: 'The pages we opened' }), h('div', { class: 'ca-sr__main ca-sr__shots' }, opened.map((s) => this.picture(s, null, null)))) : null,
       h(
         'section',
@@ -509,28 +533,34 @@ class CaStoreReview extends HTMLElement {
           h('p', { class: 'ca-sr__small', text: browsed ? WHAT_WE_DID : 'Not yet checked: the first mobile screen, pop-ups, the cart, speed, and whether tracking waits for consent. These need a real browser.' }),
         ),
       ),
+      this.inOrder(),
     ];
   }
 
-  /** The address that the rest of the review is sent to: one field, and what became of the last one sent. */
-  gate() {
+  /**
+   * The email field, beside the score and again after the three findings. Both say what became of the last address
+   * sent. The full accessibility and privacy scans are offered only when the brain says they come with it.
+   */
+  gateForm(place) {
     const r = this.review;
     const g = r.gate;
+    const id = `ca-sr-email-${place}`;
     const said = (ask) =>
       ask.state === 'sent'
-        ? `The full review is on its way to ${ask.email}.`
+        ? `The full review is on its way to ${ask.email}.${ask.scans ? ' The accessibility and privacy reports follow in a second email, usually within the hour.' : ''}`
         : ask.state === 'held'
           ? `We'll send the full review to ${ask.email} shortly.`
           : `The full review goes to an address at ${r.host}. Enter one and we'll send it.`;
-    const input = h('input', { class: 'ca-field__input', id: 'ca-sr-email', name: 'email', type: 'email', autocomplete: 'email', maxlength: '200', placeholder: `you@${r.host}`, 'aria-describedby': 'ca-sr-email-note' });
-    const trap = h('input', { id: 'ca-sr-email-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    const input = h('input', { class: 'ca-field__input', id, name: 'email', type: 'email', autocomplete: 'email', maxlength: '200', placeholder: `you@${r.host}`, 'aria-describedby': `${id}-note` });
+    const trap = h('input', { id: `${id}-website`, name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
     const button = h('button', { type: 'submit', class: 'ca-button', text: 'Send me the full review' });
-    const note = h('p', { class: 'ca-sr__saved', id: 'ca-sr-email-note', role: 'status', 'aria-live': 'polite', text: g.ask ? said(g.ask) : '' });
+    const note = h('p', { class: 'ca-sr__saved', id: `${id}-note`, role: 'status', 'aria-live': 'polite', text: g.ask ? said(g.ask) : '' });
+    this.gateNotes.push(note);
     const form = h(
       'form',
       { class: 'ca-sr__gate ca-form', novalidate: true },
-      h('div', { class: 'ca-field' }, h('label', { class: 'ca-field__label', for: 'ca-sr-email', text: 'Work email' }), input),
-      h('div', { class: 'ca-form__trap', 'aria-hidden': 'true' }, h('label', { for: 'ca-sr-email-website', text: 'Website' }), trap),
+      h('div', { class: 'ca-field' }, h('label', { class: 'ca-field__label', for: id, text: 'Work email' }), input),
+      h('div', { class: 'ca-form__trap', 'aria-hidden': 'true' }, h('label', { for: `${id}-website`, text: 'Website' }), trap),
       h('div', { class: 'ca-sr__save' }, button, note),
     );
     form.addEventListener('submit', async (e) => {
@@ -544,10 +574,32 @@ class CaStoreReview extends HTMLElement {
       this.busy(button, true);
       const res = await this.call('POST', `${PATH}/${this.token}/email`, { email: input.value.trim(), website: trap.value });
       this.busy(button, false);
-      note.classList.toggle('ca-sr__error', !res.ok || !res.data.ask);
-      note.textContent = res.ok && res.data.ask ? said(res.data.ask) : res.data.error || 'Something went wrong on our end. Try again in a minute.';
-      if (res.ok && res.data.ask && res.data.ask.state !== 'other_domain') input.value = '';
+      const ask = res.ok ? res.data.ask : null;
+      note.classList.toggle('ca-sr__error', !ask);
+      note.textContent = ask ? said(ask) : res.data.error || 'Something went wrong on our end. Try again in a minute.';
+      if (!ask) return;
+      for (const other of this.gateNotes) {
+        if (other === note) continue;
+        other.classList.remove('ca-sr__error');
+        other.textContent = note.textContent;
+      }
+      if (ask.state !== 'other_domain') input.value = '';
     });
+    return form;
+  }
+
+  /** What the email brings, in one line. Null when it would bring nothing that is not already on the page. */
+  offer() {
+    const g = this.review.gate;
+    if (!g || g.unlocked || !(g.more > 0 || g.scans)) return null;
+    if (g.more > 0) return `Get all ${g.total} findings by email${g.scans ? ', plus a full accessibility (ADA) and privacy scan of your store' : ''}.`;
+    return 'Get a full accessibility (ADA) and privacy scan of your store by email.';
+  }
+
+  /** The second place for the email, after the three findings, where the reader has seen what the review is worth. */
+  gate() {
+    const r = this.review;
+    const g = r.gate;
     return h(
       'section',
       { class: 'ca-sr__block' },
@@ -555,9 +607,9 @@ class CaStoreReview extends HTMLElement {
       h(
         'div',
         { class: 'ca-sr__main ca-sr__fields' },
-        h('h3', { class: 'ca-sr__finding', text: `${g.more} more ${g.more === 1 ? 'finding' : 'findings'}` }),
-        h('p', { class: 'ca-sr__text', text: `The rest comes by email. We send the full review to a work address at ${r.host} so it reaches the brand we reviewed.` }),
-        form,
+        g.more > 0 ? h('h3', { class: 'ca-sr__finding', text: `${g.more} more ${g.more === 1 ? 'finding' : 'findings'}` }) : null,
+        h('p', { class: 'ca-sr__text', text: `${this.offer()} We send it to a work address at ${r.host} so it reaches the brand we reviewed.` }),
+        this.gateForm('rest'),
       ),
     );
   }
@@ -571,9 +623,8 @@ class CaStoreReview extends HTMLElement {
     return h('ca-book', { class: 'ca-book', 'data-title': 'Pick a time to talk it through', 'data-api': this.api, 'data-event': event, 'data-fallback': event, 'data-fallback-height': this.dataset.bookHeight || '700', 'data-section': 'ca-store-review' }, h('div', { class: 'ca-book__body' }, h('p', { class: 'ca-book__muted', text: 'Finding open times…' })));
   }
 
-  /** How the review ends: the three we'd fix first, what Month One is, and one thing to do. */
-  ending() {
-    const first = (this.review.gate && this.review.gate.fixFirst) || [];
+  /** Right after the findings we'd fix first: what Month One is, and a time to talk it through. */
+  talk(hasFirst) {
     return h(
       'section',
       { class: 'ca-sr__block ca-sr__ending' },
@@ -581,9 +632,7 @@ class CaStoreReview extends HTMLElement {
       h(
         'div',
         { class: 'ca-sr__main' },
-        first.length ? h('h3', { class: 'ca-sr__finding', text: first.length === 3 ? "The three we'd fix first" : first.length === 2 ? "The two we'd fix first" : "The one we'd fix first" }) : null,
-        first.length ? h('ol', { class: 'ca-sr__first' }, first.map((f) => h('li', {}, h('span', { class: 'ca-sr__first-title', text: f.title }), f.change ? h('span', { class: 'ca-sr__small', text: f.change }) : null))) : null,
-        h('p', { class: 'ca-sr__text', text: `${first.length ? "That's what Month One is for. " : ''}We connect your store and tools, audit everything and make the first fixes. You end the month with a six-month roadmap and the monthly price. Month One is $6,000. If either of us thinks it isn't a fit, we stop there.` }),
+        h('p', { class: 'ca-sr__text', text: `${hasFirst ? "That's what Month One is for. " : ''}We connect your store and tools, audit everything and make the first fixes. You end the month with a six-month roadmap and the monthly price. Month One is $6,000. If either of us thinks it isn't a fit, we stop there.` }),
         this.book(),
       ),
     );
@@ -613,13 +662,18 @@ class CaStoreReview extends HTMLElement {
         { class: 'ca-sr__cover-text' },
         title(text),
         note ? h('p', { class: 'ca-sr__text', text: note }) : null,
-        r.score && r.score.total !== null ? h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(r.score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' })) : null,
+        r.score && r.score.total !== null ? h('p', { class: 'ca-sr__total' }, h('span', { class: 'ca-sr__total-n', text: String(r.score.total) }), h('span', { class: 'ca-sr__total-of', text: ' of 100' }), pill(toneOf(r.score.total))) : null,
+        this.offer() ? h('div', { class: 'ca-sr__cover-ask' }, h('p', { class: 'ca-sr__text', text: this.offer() }), this.gateForm('cover')) : null,
       ),
       h('div', { class: `ca-sr__cover-shots${desk && phone ? '' : ' ca-sr__cover-shots--one'}` }, desk ? frame(desk) : null, phone ? frame(phone) : null),
     );
   }
 
-  /** The public view: the score, the findings in order of what they cost (three before the email, all of them from its link), and the ending. */
+  /**
+   * The public view, in the order a reader needs it (Danny, 2026-12-21): the store, its score and the email; the
+   * three we'd fix first, which is what shows the review is worth reading; a time to talk; the rest by email (or
+   * the rest of the findings, from the email's link); then the numbers, and last what was fine.
+   */
   donePublic(title) {
     const r = this.review;
     const b = r.browser;
@@ -627,18 +681,27 @@ class CaStoreReview extends HTMLElement {
     const n = g.total;
     const heading = n ? `${n} ${n === 1 ? 'thing' : 'things'} we'd look at first` : b && b.state === 'done' ? 'We found nothing to fix on the pages we opened.' : 'We found nothing on the pages we read.';
     const full = g.unlocked && n ? `The full review of ${r.host}, with every finding ranked by what we'd fix first.` : null;
+    this.gateNotes = [];
     const cover = this.cover(title, heading, full);
+    const firstIds = new Set((g.fixFirst || []).map((f) => f.id));
+    const first = r.findings.filter((f) => firstIds.has(f.id));
+    const others = r.findings.filter((f) => !firstIds.has(f.id));
+    const list = (findings, from) => h('ol', { class: 'ca-sr__findings', start: String(from + 1) }, findings.map((f, i) => this.finding(f, null, from + i + 1)));
     return h(
       'div',
       { class: 'ca-sr__done ca-sr__done--public' },
       cover || title(heading),
       !cover && full ? h('p', { class: 'ca-sr__text', text: full }) : null,
       b && b.note ? h('p', { class: 'ca-sr__text ca-sr__notice', text: b.note }) : null,
+      n ? null : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
+      first.length ? h('h2', { class: 'ca-sr__title ca-sr__group', text: first.length === 3 ? "The three we'd fix first" : first.length === 2 ? "The two we'd fix first" : "The one we'd fix first" }) : null,
+      first.length ? list(first, 0) : null,
+      this.talk(first.length > 0),
+      this.offer() ? this.gate() : null,
+      others.length ? h('h2', { class: 'ca-sr__title ca-sr__group', text: first.length ? 'The rest of what we found' : 'What we found' }) : null,
+      others.length ? list(others, first.length) : null,
       r.score ? this.score(r.score, Boolean(cover)) : null,
-      n ? h('ol', { class: 'ca-sr__findings' }, r.findings.map((f, i) => this.finding(f, null, i + 1))) : h('p', { class: 'ca-sr__text', text: "A few checks don't give the store a clean bill of health." }),
-      g.more > 0 ? this.gate() : null,
       this.readings(),
-      this.ending(),
       // A review opened from its link has no address bar above it: the way to another store is here, at the very end.
       this.linked ? h('p', { class: 'ca-sr__small ca-sr__another' }, h('a', { href: window.location.pathname, text: 'Review another store' })) : null,
     );
