@@ -2,7 +2,8 @@
   ca-header.liquid — Conspire Agency minimal header (Conspire v2.0 design).
 
   Nav (left, from a Shopify navigation menu) + logo (right, theme logo setting).
-  The "Book a call" CTA is NOT in the nav: it is a floating pill pinned to the
+  "Book a call" is a button in the nav from 750px, in place of the menu's contact
+  link, and there the floating pill stays away. Below 750px it is a pill pinned to the
   viewport's bottom-right (.ca-header__float). On pages whose hero (first main
   section) has its own call-to-action button it slides in once the
   hero has mostly scrolled out of view; on pages whose hero has no CTA (services
@@ -99,6 +100,11 @@
                     {%- endif -%}
                   </div>
                 </div>
+              </li>
+            {%- elsif link.url == cta_path and section.settings.cta_label != blank -%}
+              {%- comment -%} The contact link is the "Book a call" button (Danny, 2026-12-21); the calendar links on to the form. {%- endcomment -%}
+              <li class="ca-header__item">
+                <a class="button size-style" href="{{ book_link }}" data-ca-book-cta data-ca-nav-book>{{ section.settings.cta_label }}</a>
               </li>
             {%- else -%}
               <li class="ca-header__item">
@@ -258,7 +264,7 @@
     {%- comment -%} Conspire Agency (2026-11-22, Danny): the drawer ends in the hero's "Get Started" pill, linking where the floating CTA does. {%- endcomment -%}
     {%- if section.settings.drawer_cta_label != blank -%}
       <div class="ca-header__drawer-cta">
-        <a class="button size-style" href="{{ book_link }}" data-ca-drawer-book>{{ section.settings.drawer_cta_label }}</a>
+        <a class="button size-style" href="{{ book_link }}" data-ca-book-cta data-ca-drawer-book>{{ section.settings.drawer_cta_label }}</a>
       </div>
     {%- endif -%}
   </div>
@@ -431,6 +437,13 @@
     a.button.size-style.ca-header__float {
       transition: visibility 0s, opacity 0.2s ease;
       transform: none;
+    }
+  }
+
+  /* From 750px the sticky header carries the same button, so the pill stays away. */
+  @media screen and (min-width: 750px) {
+    body:has([data-ca-nav-book]) a.button.size-style.ca-header__float {
+      display: none;
     }
   }
 
@@ -1141,6 +1154,13 @@
   body:has(#MainContent > .shopify-section:first-child .ca-allow-transparent-header) .ca-header--sticky:not([data-stuck]):not([data-mega-open]) {
     background-color: transparent;
     color: var(--ca-header-transparent-text, var(--color-foreground));
+  }
+
+  /* Over a dark hero the "Book a call" button turns white, like the hero's own buttons. */
+  body:has(#MainContent > .shopify-section:first-child .ca-allow-transparent-header) .ca-header--sticky:not([data-stuck]):not([data-mega-open]):has(.ca-header__logo-img--inverse) a.button.size-style[data-ca-nav-book] {
+    --button-color: #0d110d;
+    --button-background-color: #fff;
+    --button-border-color: #fff;
   }
 
   body:has(#MainContent > .shopify-section:first-child .ca-allow-transparent-header) .ca-header--sticky:not([data-stuck]):not([data-mega-open]) .ca-header__logo-img--original {

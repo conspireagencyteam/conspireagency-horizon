@@ -246,6 +246,12 @@
     grid-area: aside;
   }
 
+  /* One action in the hero (Danny, 2026-12-21): with the store review field there, the button steps
+     aside. Switching the field off in the section settings brings it back. */
+  .ca-hero__top--entry .ca-hero__button.ca-hero__button.size-style {
+    display: none;
+  }
+
   .ca-hero__entry {
     grid-area: entry;
     width: 100%;
@@ -258,12 +264,6 @@
 
     .ca-hero__top--entry {
       display: flex;
-    }
-
-    /* One action on a phone (Danny, 2026-12-20): with the store review field in the hero, the
-       button steps aside. Switching the field off in the section settings brings it back. */
-    .ca-hero__top--entry .ca-hero__button.ca-hero__button.size-style {
-      display: none;
     }
 
     .ca-hero__top {
