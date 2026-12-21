@@ -5,10 +5,10 @@
   Date on the left, the title at display size on the right, optional job pills
   under the title (career posts).
 
-  Hero media (right column, visible without scrolling): the article video when
+  Hero media (left column, visible without scrolling): the article video when
   there is one, otherwise the featured image. With media the layout becomes
-  two columns, date, a smaller title and the article summary on the left,
-  media on the right, like the case study hero. The summary is the article
+  two columns, media on the left, date, a smaller title and the article
+  summary on the right. On phones the title comes first, then the media. The summary is the article
   excerpt, the same text as the meta description and the BlogPosting
   description, so the page says on screen what the search snippet promised.
   Without media it is the Figma layout.
@@ -25,9 +25,10 @@
     - Image: the article's custom.banner_video metafield when set (case study
       style loop), otherwise the article image.
 
-  Band: a decorative full-width image strip under the header (the stock image
-  from the design, 443:155) that breaks up the dark header and the white
-  article. Picked in the editor; it is decoration, not the article image.
+  Band: an optional decorative full-width image strip under the header (the
+  stock image from the design, 443:155). Off on the blog article template since
+  2026-12-21 (Danny: the black hero separates the header from the article, and
+  the media does the work); leave the setting empty for none.
 
   Runs under a transparent site header (allow_transparent_header), like the
   case study hero: the section is first on the page, so the header turns
@@ -198,8 +199,8 @@
     justify-content: flex-end;
   }
 
-  /* Two columns when there is hero media: date over a smaller title on the
-     left, the video or image on the right, in view without scrolling. */
+  /* Two columns when there is hero media: the video or image on the left,
+     date over a smaller title on the right, in view without scrolling. */
   .ca-ahead--media .ca-ahead__grid {
     /* Rows size to the date and title, not to the media that spans them,
        so the title sits under the date instead of drifting to mid-height. */
@@ -207,16 +208,17 @@
   }
 
   .ca-ahead--media .ca-ahead__date {
-    grid-column: 1 / span 6;
+    grid-column: 7 / -1;
     grid-row: 1;
+    padding-inline-start: 24px;
     padding-block-start: 0;
     margin-block-end: 8px;
   }
 
   .ca-ahead--media .ca-ahead__main {
-    grid-column: 1 / span 6;
+    grid-column: 7 / -1;
     grid-row: 2;
-    padding-inline-end: 24px;
+    padding-inline-start: 24px;
   }
 
   .ca-ahead--media .ca-ahead__title {
@@ -239,7 +241,7 @@
   }
 
   .ca-ahead__media {
-    grid-column: 7 / -1;
+    grid-column: 1 / span 6;
     grid-row: 1 / span 2;
     min-width: 0;
   }
@@ -355,8 +357,9 @@
       grid-row: auto;
     }
 
+    .ca-ahead--media .ca-ahead__date,
     .ca-ahead--media .ca-ahead__main {
-      padding-inline-end: 0;
+      padding-inline-start: 0;
     }
 
     .ca-ahead__media {

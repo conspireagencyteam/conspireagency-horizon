@@ -18,14 +18,14 @@
         "show_video": true,
         "show_media": true,
         "show_summary": true,
-        "band_image": "shopify://shop_images/blog-fallback-3.jpg",
+        "band_image": "",
         "show_job_details": false,
         "country_suffix": "Applicants Only",
         "allow_transparent_header": true,
         "background_color": "#0d110d",
         "text_color": "#ffffff",
         "padding-block-start": 80,
-        "padding-block-end": 80
+        "padding-block-end": 140
       }
     },
     "body": {
