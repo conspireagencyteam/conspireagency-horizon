@@ -390,6 +390,8 @@ class CaMigrationTool extends HTMLElement {
       this.block('What each part becomes', this.table(plan.rows), h('p', { class: 'ca-mt__note', text: "Here's what we could see from outside. We'll cover anything else you run on the call." })),
       plan.productPages ? this.block('Your product pages', h('p', { class: 'ca-mt__text', text: plan.productPages.text }), plan.productPages.found.length ? this.signals(plan.productPages) : null) : null,
       this.block(whole ? 'What to watch for' : `${plan.watch.length} things to watch for`, h('ol', { class: 'ca-mt__watch' }, plan.watch.map((w) => h('li', {}, h('h4', { class: 'ca-mt__watch-title', text: w.title }), h('p', { class: 'ca-mt__text', text: w.text }))))),
+      // Absent from a brain that predates it.
+      plan.unknowns && plan.unknowns.length ? this.block("What we can't see from outside", h('p', { class: 'ca-mt__text', text: 'These are worth having ready for the call.' }), h('ul', { class: 'ca-mt__watch ca-mt__unknowns' }, plan.unknowns.map((u) => h('li', {}, h('h4', { class: 'ca-mt__watch-title', text: u.title }), h('p', { class: 'ca-mt__text', text: u.text }))))) : null,
       whole ? null : this.block('The whole plan', h('p', { class: 'ca-mt__text', text: this.moreText(plan) }), this.details('See the whole plan')),
       h('div', { class: 'ca-mt__nav ca-mt__nav--end' }, this.bookLink()),
     );
