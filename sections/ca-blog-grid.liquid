@@ -5,7 +5,8 @@
   Lists the articles of the blog this template is used on: image, title and
   date per card, three across. Articles without a featured image take the same
   fallback art the homepage blog block uses (fallback_image_1..3, cycled by
-  card position); with no fallbacks set they render as text cards.
+  card position); with no fallbacks set they render as text cards. Articles
+  with one show it whole, floating on that art, as the homepage block does.
   Falls back to a chosen blog when used outside a blog template.
 {%- endcomment -%}
 
@@ -34,19 +35,22 @@
           {%- for article in source_blog.articles -%}
             {%- liquid
               assign has_image = false
+              assign framed = false
+              assign slot = forloop.index0 | modulo: 3 | plus: 1
+              assign fallback_key = 'fallback_image_' | append: slot
+              assign art = section.settings[fallback_key]
               assign img = blank
               assign alt = article.title
               if section.settings.show_images
                 if article.image != blank
+                  assign framed = true
                   assign img = article.image
                   assign alt = article.image.alt | default: article.title
                 else
                   comment
                     Same fallback art as the homepage blog block, cycled by card position. The shared art carries a filename-style alt in Files; the card stands for the article, so name it after the article.
                   endcomment
-                  assign slot = forloop.index0 | modulo: 3 | plus: 1
-                  assign fallback_key = 'fallback_image_' | append: slot
-                  assign img = section.settings[fallback_key]
+                  assign img = art
                 endif
               endif
               if img != blank
@@ -56,7 +60,12 @@
             <li class="ca-bgrid__card{% unless has_image %} ca-bgrid__card--text{% endunless %}">
               <a class="ca-bgrid__link" href="{{ article.url }}">
                 {%- if has_image -%}
-                  <div class="ca-bgrid__media">
+                  <div class="ca-bgrid__media{% if framed %} ca-bgrid__media--framed{% endif %}">
+                    {%- if framed and art != blank -%}
+                      <span class="ca-bgrid__art" aria-hidden="true">
+                        {{ art | image_url: width: 900 | image_tag: class: 'ca-bgrid__art-img', loading: 'lazy', alt: article.title, widths: '450, 700, 900', sizes: '(min-width: 990px) 31vw, (min-width: 750px) 48vw, 100vw' }}
+                      </span>
+                    {%- endif -%}
                     {{ img | image_url: width: 900 | image_tag: class: 'ca-bgrid__img', loading: 'lazy', alt: alt, widths: '450, 700, 900', sizes: '(min-width: 990px) 31vw, (min-width: 750px) 48vw, 100vw' }}
                   </div>
                 {%- endif -%}
@@ -133,6 +142,35 @@
     height: 100%;
     object-fit: cover;
     transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* An article's own image (usually a 16:9 capture) floats whole on the fallback art, never cropped. */
+  .ca-bgrid__media--framed {
+    position: relative;
+  }
+
+  .ca-bgrid__art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ca-bgrid__art-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ca-bgrid__media--framed .ca-bgrid__img {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: 86%;
+    max-height: 86%;
+    margin: auto;
+    border-radius: 8px;
+    box-shadow: 0 20px 48px rgb(0 0 0 / 0.45);
   }
 
   .ca-bgrid__link:hover .ca-bgrid__img {

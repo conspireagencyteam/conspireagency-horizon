@@ -11,11 +11,12 @@
     "selected" → up to 6 hand-picked articles.
 
   Fallback images: fallback_image_1..3 (Figma card art, uploaded to Files as
-  blog-fallback-N.jpg) are cycled by card index when an article has no
-  featured image.
+  blog-fallback-N.jpg) are cycled by card index. An article with no featured
+  image shows the art alone; an article with one shows its image whole,
+  floating on the art (captures are 16:9 and lost their sides when cropped).
 
-  Mobile: single column, images render at their natural aspect ratio (no
-  crop); desktop crops with object-fit: cover to the Figma ratios.
+  Mobile: single column, the art alone renders at its natural aspect ratio (no
+  crop); desktop crops the art with object-fit: cover to the Figma ratios.
 {%- endcomment -%}
 
 {%- liquid
@@ -81,10 +82,13 @@
 
             assign slot = forloop.index0 | modulo: 3 | plus: 1
             assign fallback_key = 'fallback_image_' | append: slot
+            assign art = section.settings[fallback_key]
             assign img = article.image
             assign alt = article.image.alt | default: article.title
+            assign framed = true
             if img == blank
-              assign img = section.settings[fallback_key]
+              assign framed = false
+              assign img = art
               comment
                 The shared fallback art carries a filename-style alt in Files ("Conspire blog fallback 1"); the card stands for the article, so name it after the article.
               endcomment
@@ -98,7 +102,21 @@
             endif
           -%}
           <a class="ca-blog-card" href="{{ article.url }}">
-            <div class="ca-blog-card__media">
+            <div class="ca-blog-card__media{% if framed %} ca-blog-card__media--framed{% endif %}">
+              {%- if framed and art != blank -%}
+                <span class="ca-blog-card__art" aria-hidden="true">
+                  {{
+                    art
+                    | image_url: width: 1000
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1000',
+                      sizes: '(min-width: 750px) calc((min(100vw, 1440px) - 128px) / 3), calc(100vw - 32px)',
+                      class: 'ca-blog-card__art-img',
+                      alt: article.title
+                  }}
+                </span>
+              {%- endif -%}
               {%- if img != blank -%}
                 {{
                   img
@@ -192,6 +210,35 @@
     transition: transform 0.4s ease;
   }
 
+  /* An article's own image (usually a 16:9 capture) floats whole on the fallback art, never cropped. */
+  .ca-blog-card__media--framed {
+    position: relative;
+  }
+
+  .ca-blog-card__art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ca-blog-card__art-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ca-blog-card__media--framed .ca-blog-card__img {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: 86%;
+    max-height: 86%;
+    margin: auto;
+    border-radius: 8px;
+    box-shadow: 0 20px 48px rgb(0 0 0 / 0.45);
+  }
+
   .ca-blog-card:hover .ca-blog-card__img {
     transform: scale(1.03);
   }
@@ -270,6 +317,11 @@
     .ca-blog-card__img {
       height: auto;
       object-fit: unset;
+    }
+
+    /* A floating image needs a fixed frame around it. */
+    .ca-blog-card:nth-child(n) .ca-blog-card__media--framed {
+      aspect-ratio: 448 / 330;
     }
 
     .ca-blog-card:nth-child(3n):nth-last-child(2) {
