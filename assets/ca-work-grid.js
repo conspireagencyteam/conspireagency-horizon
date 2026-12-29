@@ -81,6 +81,16 @@ class CaWorkGrid extends HTMLElement {
   deactivate(card) {
     card.classList.remove('is-active');
     this.pause(card);
+    // A paused video keeps its half-finished download open (even when it reports
+    // itself idle), and a few of those starve the next cards' videos: they sat
+    // on their poster and never loaded, about half the time (2026-12-29).
+    // Off screen, load() with preload="none" drops the download; the poster
+    // shows again and the video starts over when the card comes back.
+    const video = card.querySelector('.ca-wcard__video');
+    if (!video || video.readyState === 0) return;
+    delete video.dataset.loaded;
+    video.preload = 'none';
+    video.load();
   }
 
   play(video) {
