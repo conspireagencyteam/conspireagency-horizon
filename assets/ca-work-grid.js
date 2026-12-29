@@ -1,8 +1,12 @@
 // ca-work-grid.js — <ca-work-grid>: a card's site preview (the reveal window)
-// fades up and its video plays while the card is in view, on every device.
-// Nothing happens on hover. "In view" is at least half of the card inside the
-// viewport, or the card filling at least half of the viewport (a tall card on
-// a short screen), the same rule the proposal pages use for their work media.
+// fades up as its image scrolls in, and its video plays while the image is in
+// view, on every device. Nothing happens on hover.
+//
+// Both rules watch the image, not the whole card: the name, pills and button
+// make the card so tall that half of it in view meant a bare backdrop sat on
+// screen first. The reveal shows once REVEAL_RATIO of the image is in the
+// viewport and stays until the image has left it. The video plays while at
+// least half of the image is in view, or the image fills half the viewport.
 //
 // A card marked `is-active` zooms its backdrop and shows its reveal (CSS in
 // ca-work-grid.liquid). At most two videos play at once: the cards that came
@@ -11,7 +15,8 @@
 // the poster frame in the reveal. Cards without a reveal are untouched.
 
 const MAX_PLAYING = 2;
-const THRESHOLDS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const REVEAL_RATIO = 0.15;
+const THRESHOLDS = [0, 0.1, REVEAL_RATIO, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 function inView(entry) {
   if (!entry.isIntersecting) return false;
@@ -33,17 +38,23 @@ class CaWorkGrid extends HTMLElement {
     this.io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (inView(entry)) this.activate(entry.target);
-          else this.deactivate(entry.target);
+          const card = entry.target.closest('.ca-wcard');
+          if (!entry.isIntersecting) {
+            this.deactivate(card);
+            return;
+          }
+          if (entry.intersectionRatio >= REVEAL_RATIO) card.classList.add('is-active');
+          if (inView(entry)) this.start(card);
+          else this.pause(card);
         });
       },
       { threshold: THRESHOLDS }
     );
-    this.cards.forEach((card) => this.io.observe(card));
+    this.cards.forEach((card) => this.io.observe(card.querySelector('.ca-wcard__media')));
 
     // Warm the first screen of reveal videos (metadata only) as the grid
     // approaches, so the first card plays the moment it is in view; the rest
-    // load when they activate. caWarmVideosNear (ca-custom.js) is pointer-only.
+    // load when they start. caWarmVideosNear (ca-custom.js) is pointer-only.
     const videos = this.cards
       .map((card) => card.querySelector('.ca-wcard__video'))
       .filter(Boolean)
@@ -57,7 +68,7 @@ class CaWorkGrid extends HTMLElement {
     (this.playing || []).slice().forEach((card) => this.pause(card));
   }
 
-  activate(card) {
+  start(card) {
     card.classList.add('is-active');
     const video = card.querySelector('.ca-wcard__video');
     if (!video || this.playing.includes(card)) return;
