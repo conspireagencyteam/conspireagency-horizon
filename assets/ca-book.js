@@ -389,6 +389,16 @@
       if (form) {
         form.addEventListener('change', function (e) {
           self.collect(form);
+          // An answered field drops its error at once, not on the next Continue.
+          var t = e.target;
+          if (t && t.name && t.value && t.value.trim() && self.state.errors[t.name]) {
+            delete self.state.errors[t.name];
+            var box = t.closest('.ca-field');
+            var old = box && box.querySelector('.ca-book__error');
+            if (old) old.remove();
+            t.removeAttribute('aria-describedby');
+            t.removeAttribute('aria-invalid');
+          }
           if (e.target && e.target.name === 'lookingFor') { self.state.answers.budget = ''; self.render(false); }
         });
         form.addEventListener('submit', function (e) { e.preventDefault(); self.next(form); });
