@@ -324,10 +324,12 @@
         var group = budgetGroup(s.answers.lookingFor);
         if (!group) return '';
         var b = this.data.form.budgets[group];
+        if (b.range) return this.range(b, s.answers.budget, id, err);
         return this.pills('budget', b.label, b.options, s.answers.budget, err, f.required);
       }
       if (f.kind === 'select') return this.pills(f.key, f.label, f.options, v, err, f.required);
       if (f.kind === 'textarea') {
+        f = this.worded(f);
         return '<div class="ca-field ca-field--full"><label class="ca-field__label" for="' + id + '">' + esc(f.label) + '</label>' +
           '<textarea class="ca-field__input ca-book__textarea" id="' + id + '" name="' + esc(f.key) + '" rows="3" maxlength="2000"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + (f.required ? ' required' : '') + describe + '>' + esc(v) + '</textarea>' + errHtml + '</div>';
       }
@@ -337,6 +339,60 @@
         '<input class="ca-field__input" id="' + id + '" name="' + esc(f.key) + '" type="' + type + '" autocomplete="' + auto + '"' +
         (f.key === 'store' ? ' inputmode="url" autocapitalize="off"' : '') + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
         ' value="' + esc(v) + '"' + (f.required ? ' required' : '') + describe + '>' + errHtml + '</div>';
+    }
+
+    // A text question can read differently for one answer to "What are you looking for?" (f.project).
+    worded(f) {
+      var own = f[budgetGroup(this.state.answers.lookingFor)];
+      return own ? Object.assign({}, f, own) : f;
+    }
+
+    // The budget as a range with two handles, drawn as the contact form's (snippets/ca-budget-range),
+    // with "Not sure yet" beside it. Nothing is sent until a handle moves, and it says so.
+    range(b, value, id, err) {
+      var r = b.range;
+      var m = String(value || '').match(/^\$([\d.]+)K to \$([\d.]+)K/);
+      var input = function (which, v) {
+        return '<input class="ca-range__input" type="range" data-ca-' + which + ' min="' + r.min + '" max="' + r.max + '" step="' + r.step + '" value="' + v + '" aria-label="' + esc(b.label) + (which === 'lo' ? ', low end' : ', high end') + '">';
+      };
+      return '<div class="ca-field ca-field--full ca-range" data-ca-book-range>' +
+        '<div class="ca-range__head"><span class="ca-field__label">' + esc(b.label) + '</span><output class="ca-range__value" aria-live="polite"></output></div>' +
+        '<div class="ca-range__track"><span class="ca-range__fill" aria-hidden="true"></span>' + input('lo', m ? m[1] : r.min) + input('hi', m ? m[2] : r.max) + '</div>' +
+        '<div class="ca-range__scale" aria-hidden="true"><span>$' + r.min + 'K</span><span>$' + r.max + 'K+</span></div>' +
+        '<input type="hidden" name="budget" value="' + esc(value || '') + '">' +
+        '<div class="ca-book__pills"><label class="ca-book__pill"><input type="checkbox" data-ca-unsure' + (value === 'Not sure yet' ? ' checked' : '') + '><span>Not sure yet</span></label></div>' +
+        (err ? '<p class="ca-book__error" id="' + id + '-err" role="alert">' + esc(err) + '</p>' : '') + '</div>';
+    }
+
+    bindRange(el) {
+      var r = this.data.form.budgets[budgetGroup(this.state.answers.lookingFor)].range;
+      var lo = el.querySelector('[data-ca-lo]'), hi = el.querySelector('[data-ca-hi]'), unsure = el.querySelector('[data-ca-unsure]');
+      var out = el.querySelector('output'), fill = el.querySelector('.ca-range__fill'), field = el.querySelector('[name="budget"]');
+      var k = function (v) { return '$' + v + 'K' + (v >= r.max ? '+' : ''); };
+      var draw = function (which) {
+        var a = +lo.value, z = +hi.value, span = r.max - r.min;
+        fill.style.left = ((a - r.min) / span * 100) + '%';
+        fill.style.right = ((r.max - z) / span * 100) + '%';
+        // The handle last moved stays on top, so two handles near the end can still be pulled apart.
+        lo.style.zIndex = which === lo || a > r.max - r.step * 2 ? 3 : 2;
+        lo.setAttribute('aria-valuetext', k(a) + r.suffix);
+        hi.setAttribute('aria-valuetext', k(z) + r.suffix);
+        out.textContent = field.value || 'Slide to set your range';
+        var old = field.value && el.querySelector('.ca-book__error');
+        if (old) old.remove();
+      };
+      var moved = function (which) {
+        if (+hi.value - +lo.value < r.step) {
+          if (which === lo) lo.value = +hi.value - r.step; else hi.value = +lo.value + r.step;
+        }
+        unsure.checked = false;
+        field.value = k(+lo.value) + ' to ' + k(+hi.value) + r.suffix;
+        draw(which);
+      };
+      lo.addEventListener('input', function () { moved(lo); });
+      hi.addEventListener('input', function () { moved(hi); });
+      unsure.addEventListener('change', function () { field.value = unsure.checked ? 'Not sure yet' : ''; draw(); });
+      draw();
     }
 
     pills(key, label, options, value, err, required) {
@@ -387,6 +443,8 @@
       });
       var form = this.querySelector('form.ca-book__form');
       if (form) {
+        var range = form.querySelector('[data-ca-book-range]');
+        if (range) this.bindRange(range);
         form.addEventListener('change', function (e) {
           self.collect(form);
           if (e.target && e.target.name === 'lookingFor') { self.state.answers.budget = ''; self.render(false); }
@@ -431,14 +489,17 @@
     check(step) {
       var a = this.state.answers;
       var errors = {};
+      var self = this;
       step.fields.forEach(function (f) {
+        if (f.kind === 'textarea') f = self.worded(f);
         var v = a[f.key] || '';
         // Only asked once "What are you looking for?" has a budget question of its own.
         if (f.kind === 'budget') {
-          if (f.required && !v && budgetGroup(a.lookingFor)) errors[f.key] = 'Pick one. "Not sure yet" is fine.';
+          if (f.required && !v && budgetGroup(a.lookingFor)) errors[f.key] = 'Set a range, or pick "Not sure yet".';
           return;
         }
-        if (f.required && !v) errors[f.key] = f.kind === 'select' ? 'Pick one.' : f.kind === 'textarea' ? 'Add a sentence so we can prepare.' : 'Add this.';
+        if (f.required && !v) errors[f.key] = f.kind === 'select' ? 'Pick one.' : f.kind === 'textarea' ? f.error || 'Add a sentence so we can prepare.' : 'Add this.';
+        else if (f.minLength && v.length < f.minLength) errors[f.key] = f.error;
         else if (v && f.kind === 'email' && !EMAIL_RE.test(v)) errors[f.key] = 'Add a work email we can reach you at.';
         else if (v && f.kind === 'url' && !HOST_RE.test(v)) errors[f.key] = 'Add your store address, like yourbrand.com.';
         else if (v && f.kind === 'select' && f.options.indexOf(v) === -1) errors[f.key] = 'Pick one.';
