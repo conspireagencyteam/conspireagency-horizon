@@ -5,10 +5,10 @@
   column dropped down a step. Each card: image, name with years partnered,
   "Services included" pills, and a Learn More button to the case study.
 
-  In view (every device, nothing on hover): while a card is at least half in
-  the viewport the image eases in and the client's site preview fades up on top
-  of it as a centred window; a video preview plays there and pauses when the
-  card leaves (ca-work-grid.js, the same rule as the proposal pages). The
+  In view (every device, nothing on hover): as a card's image scrolls in it
+  eases in and the client's site preview fades up on top of it as a centred
+  window; a video preview plays there while half the image is in view
+  (ca-work-grid.js). The
   reveal is optional; a client with a single image just shows it. See
   snippets/ca-client-media.
 
@@ -246,8 +246,8 @@
     object-position: center top;
   }
 
-  /* ca-work-grid.js marks a card `is-active` while it is in view (at least
-     half of it, or half the viewport); the backdrop zooms and the reveal fades
+  /* ca-work-grid.js marks a card `is-active` from the moment its image
+     scrolls in until it has left; the backdrop zooms and the reveal fades
      up, a video plays. Hover does nothing. Without script (the element never
      upgrades) every reveal simply shows, as a still or a video's poster. */
   ca-work-grid:not(:defined) .ca-wcard__reveal {
