@@ -324,12 +324,12 @@
         var group = budgetGroup(s.answers.lookingFor);
         if (!group) return '';
         var b = this.data.form.budgets[group];
-        return this.pills('budget', b.label, b.options, s.answers.budget, null, false);
+        return this.pills('budget', b.label, b.options, s.answers.budget, err, f.required);
       }
       if (f.kind === 'select') return this.pills(f.key, f.label, f.options, v, err, f.required);
       if (f.kind === 'textarea') {
         return '<div class="ca-field ca-field--full"><label class="ca-field__label" for="' + id + '">' + esc(f.label) + '</label>' +
-          '<textarea class="ca-field__input ca-book__textarea" id="' + id + '" name="' + esc(f.key) + '" rows="3" maxlength="2000"' + describe + '>' + esc(v) + '</textarea>' + errHtml + '</div>';
+          '<textarea class="ca-field__input ca-book__textarea" id="' + id + '" name="' + esc(f.key) + '" rows="3" maxlength="2000"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + (f.required ? ' required' : '') + describe + '>' + esc(v) + '</textarea>' + errHtml + '</div>';
       }
       var type = f.kind === 'email' ? 'email' : 'text';
       var auto = f.key === 'email' ? 'email' : f.key === 'name' ? 'name' : f.key === 'store' ? 'url' : 'off';
@@ -433,8 +433,12 @@
       var errors = {};
       step.fields.forEach(function (f) {
         var v = a[f.key] || '';
-        if (f.kind === 'budget') return;
-        if (f.required && !v) errors[f.key] = f.kind === 'select' ? 'Pick one.' : 'Add this.';
+        // Only asked once "What are you looking for?" has a budget question of its own.
+        if (f.kind === 'budget') {
+          if (f.required && !v && budgetGroup(a.lookingFor)) errors[f.key] = 'Pick one. "Not sure yet" is fine.';
+          return;
+        }
+        if (f.required && !v) errors[f.key] = f.kind === 'select' ? 'Pick one.' : f.kind === 'textarea' ? 'Add a sentence so we can prepare.' : 'Add this.';
         else if (v && f.kind === 'email' && !EMAIL_RE.test(v)) errors[f.key] = 'Add a work email we can reach you at.';
         else if (v && f.kind === 'url' && !HOST_RE.test(v)) errors[f.key] = 'Add your store address, like yourbrand.com.';
         else if (v && f.kind === 'select' && f.options.indexOf(v) === -1) errors[f.key] = 'Pick one.';
