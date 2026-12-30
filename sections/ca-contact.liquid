@@ -162,7 +162,7 @@
           function groupFor(v) {
             v = (v || '').toLowerCase();
             if (/ongoing|fractional|senior team/.test(v)) return 'team';
-            if (/build/.test(v)) return 'build';
+            if (/build|migrat/.test(v)) return 'build';
             if (/project/.test(v)) return 'project';
             return '';
           }
@@ -692,7 +692,7 @@
     { "type": "text", "id": "api_base", "label": "Brain address", "default": "https://projects.conspireagency.com", "info": "Where messages are sent (the lead board and the email to hello@). Leave empty to use Shopify's own form." },
     { "type": "textarea", "id": "success_text", "label": "Success message", "default": "Thanks for reaching out. A senior member of the team will reply within one business day." },
     { "type": "header", "content": "Dropdown options", "info": "One per line" },
-    { "type": "textarea", "id": "looking_for_options", "label": "What are you looking for", "default": "An ongoing senior team (fractional)\nA new Shopify build\nA defined project (one to a few weeks)\nNot sure yet", "info": "The budget question shown follows the answer: 'ongoing' or 'fractional' shows Monthly budget, 'build' shows Build budget, 'project' shows Project budget." },
+    { "type": "textarea", "id": "looking_for_options", "label": "What are you looking for", "default": "An ongoing senior team (fractional)\nA new Shopify build\nA migration to Shopify\nA specific project (app, integration, landing page)\nNot sure yet", "info": "The budget question shown follows the answer: 'ongoing' or 'fractional' shows Monthly budget, 'build' or 'migration' shows Build budget, 'project' shows Project budget." },
     { "type": "textarea", "id": "project_budget_options", "label": "Project budget", "default": "Under $15K\n$15K to $40K\n$40K+\nNot sure yet" },
     { "type": "textarea", "id": "platform_options", "label": "Current platform", "default": "Shopify Plus\nShopify\nMagento / Adobe Commerce\nBigCommerce\nSalesforce Commerce Cloud\nWooCommerce\nCustom / in-house\nNot online yet" },
     { "type": "textarea", "id": "erp_options", "label": "ERP / back-office", "default": "Microsoft Dynamics 365 F&O\nMicrosoft Dynamics 365 Business Central\nNetSuite\nSAP\nSalsify (PIM)\nOther\nNone yet" },
