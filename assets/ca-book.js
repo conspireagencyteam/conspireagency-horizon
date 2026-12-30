@@ -330,7 +330,7 @@
       if (f.kind === 'select') return this.pills(f.key, f.label, f.options, v, err, f.required);
       if (f.kind === 'textarea') {
         f = this.worded(f);
-        return '<div class="ca-field ca-field--full"><label class="ca-field__label" for="' + id + '">' + esc(f.label) + '</label>' +
+        return (f.hint ? '<p class="ca-book__muted" id="' + id + '-hint">' + esc(f.hint) + '</p>' : '') + '<div class="ca-field ca-field--full"><label class="ca-field__label" for="' + id + '">' + esc(f.label) + '</label>' +
           '<textarea class="ca-field__input ca-book__textarea" id="' + id + '" name="' + esc(f.key) + '" rows="3" maxlength="2000"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + (f.required ? ' required' : '') + describe + '>' + esc(v) + '</textarea>' + errHtml + '</div>';
       }
       var type = f.kind === 'email' ? 'email' : 'text';
