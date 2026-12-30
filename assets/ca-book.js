@@ -70,7 +70,7 @@
   function budgetGroup(lookingFor) {
     var v = String(lookingFor || '').toLowerCase();
     if (/ongoing|fractional/.test(v)) return 'team';
-    if (/build/.test(v)) return 'build';
+    if (/build|migrat/.test(v)) return 'build';
     if (/project/.test(v)) return 'project';
     return null;
   }
@@ -341,9 +341,10 @@
         ' value="' + esc(v) + '"' + (f.required ? ' required' : '') + describe + '>' + errHtml + '</div>';
     }
 
-    // A text question can read differently for one answer to "What are you looking for?" (f.project).
+    // A text question can read differently for one answer to "What are you looking for?" (f.project, f.migration).
     worded(f) {
-      var own = f[budgetGroup(this.state.answers.lookingFor)];
+      var need = this.state.answers.lookingFor;
+      var own = f[/migrat/i.test(need || '') ? 'migration' : budgetGroup(need)];
       return own ? Object.assign({}, f, own) : f;
     }
 
