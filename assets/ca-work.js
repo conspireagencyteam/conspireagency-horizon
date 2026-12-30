@@ -1,11 +1,13 @@
 // ca-work.js — <ca-work-list> media activation for the Conspire work list and
-// client rows. The most-visible row is active while it is in view (at least
-// half the row inside the viewport, or the row filling half the viewport),
-// on every device; nothing happens on hover. Only ONE row is active at a
-// time: its foreground media reveals and its video plays (others pause). The
-// backdrop stays visible. Same rule as the proposal pages' work media.
+// client rows, on every device; nothing happens on hover. Same rules as the
+// Our Work grid (ca-work-grid.js), and both watch the image, not the row:
+// a row's site preview (the reveal) shows once REVEAL_RATIO of the image is in
+// the viewport and stays until the image has left it, so a bare backdrop never
+// fills the box. Only ONE video plays at a time: the most visible image, once
+// half of it is in view (or it fills half the viewport); the others hold.
 
-const THRESHOLDS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const REVEAL_RATIO = 0.15;
+const THRESHOLDS = [0, 0.1, REVEAL_RATIO, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 function inView(entry) {
   if (!entry.isIntersecting) return false;
@@ -19,12 +21,17 @@ class CaWorkList extends HTMLElement {
     this.rows = Array.from(this.querySelectorAll('.ca-work__row'));
     if (!this.rows.length || !('IntersectionObserver' in window)) return;
 
-    this.activeRow = null;
+    this.playingRow = null;
     this.ratios = new Map();
     this.io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => this.ratios.set(e.target, inView(e) ? e.intersectionRatio : 0));
-        // The most-visible qualifying row wins, so a phone never streams more
+        entries.forEach((e) => {
+          const row = e.target.closest('.ca-work__row');
+          this.ratios.set(row, inView(e) ? e.intersectionRatio : 0);
+          if (!e.isIntersecting) this.hide(row);
+          else if (e.intersectionRatio >= REVEAL_RATIO) row.classList.add('is-active');
+        });
+        // The most visible qualifying row wins, so a phone never streams more
         // than one video at a time.
         let best = null;
         let bestRatio = 0;
@@ -32,24 +39,25 @@ class CaWorkList extends HTMLElement {
           const r = this.ratios.get(row) || 0;
           if (r > bestRatio) { bestRatio = r; best = row; }
         });
-        if (best) this.activate(best);
-        else if (this.activeRow) this.deactivate(this.activeRow);
+        if (best !== this.playingRow) {
+          this.pause(this.playingRow);
+          this.play(best);
+        }
       },
       { threshold: THRESHOLDS }
     );
-    this.rows.forEach((row) => this.io.observe(row));
+    this.rows.forEach((row) => this.io.observe(row.querySelector('.ca-work__media') || row));
   }
 
   disconnectedCallback() {
     this.io?.disconnect();
     this.io = null;
-    if (this.activeRow) this.deactivate(this.activeRow);
+    this.pause(this.playingRow);
   }
 
-  activate(row) {
-    if (!row || this.activeRow === row) return;
-    if (this.activeRow) this.deactivate(this.activeRow);
-    this.activeRow = row;
+  play(row) {
+    this.playingRow = row;
+    if (!row) return;
     row.classList.add('is-active');
     const video = row.querySelector('.ca-work__video');
     if (!video) return;
@@ -65,12 +73,22 @@ class CaWorkList extends HTMLElement {
     if (p && p.catch) p.catch(() => {});
   }
 
-  deactivate(row) {
+  pause(row) {
     if (!row) return;
+    row.querySelector('.ca-work__video')?.pause();
+    if (this.playingRow === row) this.playingRow = null;
+  }
+
+  hide(row) {
     row.classList.remove('is-active');
+    this.pause(row);
+    // A paused video keeps its half-finished download open and starves the
+    // next ones (see ca-work-grid.js); off screen, let it go.
     const video = row.querySelector('.ca-work__video');
-    if (video) video.pause();
-    if (this.activeRow === row) this.activeRow = null;
+    if (!video || !video.currentTime) return;
+    delete video.dataset.loaded;
+    video.preload = 'none';
+    video.load();
   }
 }
 
