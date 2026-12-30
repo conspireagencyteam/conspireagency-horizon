@@ -113,6 +113,7 @@
           {%- endcomment -%}
           {%- render 'ca-select', id: 'ContactModernLookingFor', name: 'contact[Looking for]', label: 'What are you looking for?', options: section.settings.looking_for_options -%}
           {%- render 'ca-select', id: 'ContactModernRevenue', name: 'contact[Annual eCommerce Revenue]', label: 'Annual revenue', options: section.settings.revenue_options -%}
+          <p class="ca-field--full" data-ca-migration-note role="status" style="margin: 0; font-size: 1rem; line-height: 1.5; color: rgb(var(--color-foreground-rgb) / 0.6);" hidden>A migration usually means a new site build on Shopify, not just moving your data.</p>
           {%- render 'ca-budget-range', id: 'ContactModernBuildBudget', name: 'contact[Build budget]', label: 'Build budget', min: 15, max: 100, step: 5, group: 'build' -%}
           {%- render 'ca-budget-range', id: 'ContactModernMonthlyBudget', name: 'contact[Monthly budget]', label: 'Monthly budget', min: 6, max: 20, step: 1, suffix: ' a month', group: 'team' -%}
           {%- render 'ca-select', id: 'ContactModernProjectBudget', name: 'contact[Project budget]', label: 'Project budget', options: section.settings.project_budget_options, full: true, group: 'project' -%}
@@ -168,6 +169,8 @@
           }
           function showBudget() {
             var g = groupFor(need && need.value);
+            var note = form.querySelector('[data-ca-migration-note]');
+            if (note) note.hidden = !/migrat/i.test((need && need.value) || '');
             Array.prototype.forEach.call(groups, function (el) {
               var on = el.getAttribute('data-ca-budget') === g;
               el.style.display = on ? '' : 'none';
